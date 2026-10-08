@@ -1,6 +1,157 @@
 @startuml
-class Cliente {
-  - String nombre
-  + getNombre() : String
+title Joc del Go - Model (MVC)
+
+package "com.go.model" {
+
+  ' ===== Partida =====
+  class Juego {
+    - negro : Jugador
+    - blanco : Jugador
+    - turno : Color
+    - tauler : Tauler
+    - historial : List<Tauler>
+    - capturas : Map<Color, Integer>
+    - pasesSeguidos : int
+    - estado : EstadoJuego
+    - reglas : Reglas
+    - puntuacion : Puntuacion
+    + Juego(negro : Jugador, blanco : Jugador, tauler : Tauler, reglas : Reglas, puntuacion : Puntuacion)
+    + jugar(pos : Posicion) : void
+    + pasar() : void
+    + rendirse() : void
+    + jugadorActual() : Jugador
+    + getTurno() : Color
+    + getTauler() : Tauler
+    + getCapturas(color : Color) : int
+    + getEstado() : EstadoJuego
+    + resultado() : Map<Color, Double>
+  }
+
+  class Jugador {
+    - nombre : String
+    - color : Color
+    + getNombre() : String
+    + getColor() : Color
+  }
+
+  enum EstadoJuego {
+    EN_CURSO
+    ACABADA
+  }
+
+  ' ===== Reglas =====
+  class Reglas {
+    + aplicar(tauler : Tauler, jugada : Jugada, historial : List<Tauler>) : ResultadoJugada
+  }
+  note right of Reglas
+    1. Dentro del tablero y casilla vacía
+    2. Copia del tablero
+    3. Coloca la ficha en la copia
+    4. Retira los grupos rivales sin libertades
+    5. Suicidio: ¿grupo propio sin libertades?
+    6. Ko: ¿copia igual a una del historial?
+    7. Devuelve tablero nuevo + capturadas
+    (si falla, lanza JugadaIlegalException)
+  end note
+
+  class Jugada <<record>> {
+    + color : Color
+    + posicion : Posicion
+  }
+
+  class ResultadoJugada <<record>> {
+    + tablero : Tauler
+    + capturadas : int
+  }
+
+  class JugadaIlegalException {
+    - motivo : MotivoIlegal
+    + getMotivo() : MotivoIlegal
+  }
+
+  enum MotivoIlegal {
+    FUERA_DEL_TABLERO
+    OCUPADA
+    SUICIDIO
+    KO
+    PARTIDA_ACABADA
+  }
+
+  class Puntuacion {
+    - komi : double
+    + calcular(tauler : Tauler, capturas : Map<Color, Integer>) : Map<Color, Double>
+  }
+
+  ' ===== Tablero =====
+  class Tauler {
+    - tamano : int
+    - casillas : Color[][]
+    + Tauler(tamano : int)
+    + getTamano() : int
+    + get(pos : Posicion) : Optional<Color>
+    + colocar(pos : Posicion, color : Color) : void
+    + quitar(pos : Posicion) : void
+    + estaDentro(pos : Posicion) : boolean
+    + vecinos(pos : Posicion) : List<Posicion>
+    + grupoEn(pos : Posicion) : Grupo
+    + copia() : Tauler
+    + equals(o : Object) : boolean
+    + hashCode() : int
+  }
+
+  class Grupo {
+    - color : Color
+    - piedras : Set<Posicion>
+    - libertades : Set<Posicion>
+    + getColor() : Color
+    + getPiedras() : Set<Posicion>
+    + getLibertades() : Set<Posicion>
+    + tamano() : int
+    + sinLibertades() : boolean
+  }
+
+  class Posicion <<record>> {
+    + fila : int
+    + columna : int
+    + adyacentes() : List<Posicion>
+  }
+
+  enum Color {
+    NEGRO
+    BLANCO
+    + contrario() : Color
+  }
 }
+
+class RuntimeException
+JugadaIlegalException --|> RuntimeException
+
+' ===== Relaciones =====
+Juego --> "2" Jugador
+Juego --> "1" Tauler : tablero actual
+Juego --> "*" Tauler : historial (ko)
+Juego --> Reglas
+Juego --> Puntuacion
+Juego --> EstadoJuego
+Juego --> Color : turno
+
+Jugador --> Color
+
+Reglas ..> Tauler : usa
+Reglas ..> Jugada
+Reglas ..> ResultadoJugada : crea
+Reglas ..> JugadaIlegalException : lanza
+ResultadoJugada --> Tauler
+Jugada --> Color
+Jugada --> Posicion
+JugadaIlegalException --> MotivoIlegal
+
+Puntuacion ..> Tauler : usa
+
+Tauler ..> Grupo : crea
+Tauler --> Posicion
+Tauler --> Color
+Grupo --> Posicion
+Grupo --> Color
+
 @enduml
