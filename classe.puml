@@ -5,43 +5,28 @@ package "com.go.model" {
 
   ' ===== Partida =====
   class Juego {
-    - negro : Jugador
-    - blanco : Jugador
     - turno : Color
     - tauler : Tauler
     - historial : List<Tauler>
-    - capturas : Map<Color, Integer>
     - pasesSeguidos : int
-    - estado : EstadoJuego
+    - acabada : boolean
+    - ganador : Color
     - reglas : Reglas
     - puntuacion : Puntuacion
-    + Juego(negro : Jugador, blanco : Jugador, tauler : Tauler, reglas : Reglas, puntuacion : Puntuacion)
+    + Juego(tauler : Tauler, reglas : Reglas, puntuacion : Puntuacion)
     + jugar(pos : Posicion) : void
     + pasar() : void
     + rendirse() : void
-    + jugadorActual() : Jugador
     + getTurno() : Color
     + getTauler() : Tauler
-    + getCapturas(color : Color) : int
-    + getEstado() : EstadoJuego
-    + resultado() : Map<Color, Double>
-  }
-
-  class Jugador {
-    - nombre : String
-    - color : Color
-    + getNombre() : String
-    + getColor() : Color
-  }
-
-  enum EstadoJuego {
-    EN_CURSO
-    ACABADA
+    + estaAcabada() : boolean
+    + getGanador() : Color
+    + getPuntos() : Map<Color, Double>
   }
 
   ' ===== Reglas =====
   class Reglas {
-    + aplicar(tauler : Tauler, jugada : Jugada, historial : List<Tauler>) : ResultadoJugada
+    + aplicar(tauler : Tauler, pos : Posicion, color : Color, historial : List<Tauler>) : Tauler
   }
   note right of Reglas
     1. Dentro del tablero y casilla vacía
@@ -50,37 +35,26 @@ package "com.go.model" {
     4. Retira los grupos rivales sin libertades
     5. Suicidio: ¿grupo propio sin libertades?
     6. Ko: ¿copia igual a una del historial?
-    7. Devuelve tablero nuevo + capturadas
+    7. Devuelve el tablero nuevo
     (si falla, lanza JugadaIlegalException)
   end note
 
-  class Jugada <<record>> {
-    + color : Color
-    + posicion : Posicion
-  }
-
-  class ResultadoJugada <<record>> {
-    + tablero : Tauler
-    + capturadas : int
-  }
-
   class JugadaIlegalException {
-    - motivo : MotivoIlegal
-    + getMotivo() : MotivoIlegal
+    + JugadaIlegalException(mensaje : String)
   }
 
-  enum MotivoIlegal {
-    FUERA_DEL_TABLERO
-    OCUPADA
-    SUICIDIO
-    KO
-    PARTIDA_ACABADA
-  }
-
+  ' ===== Puntuacion =====
   class Puntuacion {
     - komi : double
-    + calcular(tauler : Tauler, capturas : Map<Color, Integer>) : Map<Color, Double>
+    + Puntuacion(komi : double)
+    + calcular(tauler : Tauler) : Map<Color, Double>
+    + ganador(tauler : Tauler) : Color
   }
+  note right of Puntuacion
+    Puntuación por área:
+    fichas propias + territorio rodeado
+    (+ komi para las blancas)
+  end note
 
   ' ===== Tablero =====
   class Tauler {
@@ -94,6 +68,7 @@ package "com.go.model" {
     + estaDentro(pos : Posicion) : boolean
     + vecinos(pos : Posicion) : List<Posicion>
     + grupoEn(pos : Posicion) : Grupo
+    + contar(color : Color) : int
     + copia() : Tauler
     + equals(o : Object) : boolean
     + hashCode() : int
@@ -127,30 +102,22 @@ class RuntimeException
 JugadaIlegalException --|> RuntimeException
 
 ' ===== Relaciones =====
-Juego --> "2" Jugador
+' Continua (-->): la guarda como atributo
+' Discontinua (..>): solo la usa (parametro, la crea o la lanza)
 Juego --> "1" Tauler : tablero actual
 Juego --> "*" Tauler : historial (ko)
 Juego --> Reglas
 Juego --> Puntuacion
-Juego --> EstadoJuego
-Juego --> Color : turno
-
-Jugador --> Color
+Juego --> Color : turno / ganador
 
 Reglas ..> Tauler : usa
-Reglas ..> Jugada
-Reglas ..> ResultadoJugada : crea
 Reglas ..> JugadaIlegalException : lanza
-ResultadoJugada --> Tauler
-Jugada --> Color
-Jugada --> Posicion
-JugadaIlegalException --> MotivoIlegal
 
 Puntuacion ..> Tauler : usa
 
-Tauler ..> Grupo : crea
-Tauler --> Posicion
 Tauler --> Color
+Tauler ..> Posicion
+Tauler ..> Grupo : crea
 Grupo --> Posicion
 Grupo --> Color
 
