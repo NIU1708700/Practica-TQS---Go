@@ -2,14 +2,13 @@ package com.go.model;
 
 import java.util.Map;
 
-public abstract class ChineseScoring extends Scoring {
+public class ChineseScoring extends Scoring {
     public ChineseScoring(double komi) {
         super(komi);
     }
 
     @Override
-    public abstract Map<Color, Double> calculate(Board board);
-
-    @Override
-    public abstract Color getWinner(Board board);
+    public Map<Color, Double> calculate(){
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
 }

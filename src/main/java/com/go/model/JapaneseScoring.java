@@ -8,8 +8,6 @@ public abstract class JapaneseScoring extends Scoring {
     }
 
     @Override
-    public abstract Map<Color, Double> calculate(Board board);
+    public abstract Map<Color, Double> calculate();
 
-    @Override
-    public abstract Color getWinner(Board board);
 }
