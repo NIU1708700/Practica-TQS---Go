@@ -1,12 +1,62 @@
 package com.go.model;
 
+import java.util.List;
+import java.util.Optional;
+
+import javax.swing.GroupLayout.Group;
+import javax.swing.text.Position;
+
 public class Board {
     int size;
     Color[][] intersections;
 
     Board(int size) {
-        return;
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    
+    public int getSize() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public Optional<Color> get(Position position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public void place(Position position, Color color) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public void remove(Position position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public boolean isInside(Position position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public List<Position> getNeighbors(Position position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public Group getGroupAt(Position position) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public int count(Color color) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public Board copy() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    @Override
+    public int hashCode() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
 }
