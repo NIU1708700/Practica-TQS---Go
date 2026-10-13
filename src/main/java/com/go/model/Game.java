@@ -2,18 +2,24 @@ package com.go.model;
 import java.util.Map;
 
 public class Game {
-    Rules rules;
-    Scoring scoring;
-    Board board;
+    private final Rules rules;
+    private final Scoring scoring;
+    private final Board board;
 
-    Color turn;
-    int consecutivePasses;
-    boolean GameOver;
-    Color winner;
-    Map<Color, Integer> captures;
+    private Color turn;
+    private int consecutivePasses;
+    private boolean GameOver;
+    private Color winner;
+    private Map<Color, Integer> captures;
 
-    public Game(){
-        throw new UnsupportedOperationException("Not implemented yet");
+    Rules getRules() { return rules; }
+    Scoring getScoring() { return scoring; }
+    int getConsecutivePasses() {return consecutivePasses;}
+
+    public Game(Rules rules,Scoring scoring, Board board){
+        this.rules = rules;
+        this.scoring = scoring;
+        this.board = board;
     }
 
     public void play(Position pos){

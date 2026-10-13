@@ -2,6 +2,7 @@ package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.Collections;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -17,7 +18,24 @@ class GameTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(new Rules(), new Scoring(KOMI));
+        game = new Game();
+    }
+
+    @Test
+    void Game() {
+        Rules rules = new Rules();
+        Scoring scoring = new ChineseScoring(KOMI);
+        Board board = new Board(9);
+        Game game1 = new Game(rules,scoring,board);
+
+        assertEquals(Color.White, game1.getTurn());
+        assertEquals(rules, game1.getRules());
+        assertEquals(scoring, game1.getScoring());
+        assertEquals(board, game1.getBoard());
+        assertEquals(0, game1.getConsecutivePasses());
+        assertEquals(false, game1.isGameOver());
+        assertEquals(null, game1.getWinner());
+        assertEquals(Collections.emptyMap(), game1.getCaptures());
     }
 
     @Nested
