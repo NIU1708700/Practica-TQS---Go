@@ -4,12 +4,13 @@ import java.util.Map;
 public class Game {
     Rules rules;
     Scoring scoring;
-    Position position;
+    Board board;
 
     Color turn;
     int consecutivePasses;
     boolean GameOver;
     Color winner;
+    Map<Color, Integer> captures;
 
     public Game(){
         throw new UnsupportedOperationException("Not implemented yet");
@@ -27,11 +28,19 @@ public class Game {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
+    public Board getBoard(){
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
     public Color getTurn(){
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public Color getWinner(){
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+    
+    public Map<Color, Integer> getCaptures(){
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
