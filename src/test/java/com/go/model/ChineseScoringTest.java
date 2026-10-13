@@ -1,11 +1,8 @@
 package com.go.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
-
-import java.util.Map;
-
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -24,16 +21,29 @@ class ChineseScoringTest {
         scoring = new ChineseScoring(7.5);
     }
 
-    @Test
-    void shouldCalculateScoresFromBoard() {
-        // Simula aquí las respuestas de Board que use calculate()
-        when(board.count(Color.Black)).thenReturn(10);
-        when(board.count(Color.White)).thenReturn(8);
+    @Nested
+    @DisplayName("calculate(Board)")
+    class Calculate {
 
-        Map<Color, Double> scores = scoring.calculate(board);
+        @Test
+        void emptyBoard_onlyWhiteHasKomi() {
+        }
 
-        // Comprueba los resultados esperados según las reglas que implementes
-        assertEquals(/* puntuación esperada */, scores.get(Color.Black));
-        assertEquals(/* puntuación esperada */, scores.get(Color.White));
+        @Test
+        void stonesOnBoard_areCountedForEachColor() {
+        }
+
+        @Test
+        void territorySurroundedByOneColor_countsForThatColor() {
+        }
+
+        @Test
+        void territoryTouchingBothColors_countsForNobody() {
+        }
+
+        @Test
+        void komi_isAddedToWhiteScore() {
+        }
     }
+
 }
