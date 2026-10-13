@@ -1,4 +1,4 @@
-package com.go;
+package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
