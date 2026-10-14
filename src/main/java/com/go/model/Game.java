@@ -3,22 +3,19 @@ import java.util.Map;
 
 public class Game {
     private final Rules rules;
-    private final Scoring scoring;
     private final Board board;
 
     private Color turn;
     private int consecutivePasses;
     private boolean GameOver;
     private Color winner;
-    private Map<Color, Integer> captures;
+    
 
     Rules getRules() { return rules; }
-    Scoring getScoring() { return scoring; }
     int getConsecutivePasses() {return consecutivePasses;}
 
-    public Game(Rules rules,Scoring scoring, Board board){
+    public Game(Rules rules, Board board){
         this.rules = rules;
-        this.scoring = scoring;
         this.board = board;
     }
 

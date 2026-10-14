@@ -1,16 +1,22 @@
 package com.go.model;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
-import javax.swing.GroupLayout.Group;
-import javax.swing.text.Position;
+
 
 public class Board {
-    int size;
-    Color[][] intersections;
+    private Scoring scoring;
+    private int size;
+    private Color[][] intersections;
 
-    Board(int size) {
+    private Map<Color, Integer> captures;
+    
+
+
+
+    Board(int size, Scoring scoring) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
