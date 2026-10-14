@@ -32,8 +32,8 @@ class GameTest {
         assertEquals(rules, game1.getRules());
         assertEquals(board, game1.getBoard());
         assertEquals(0, game1.getConsecutivePasses());
-        assertEquals(false, game1.isGameOver());
-        assertEquals(null, game1.getWinner());
+        assertFalse(game1.isGameOver());
+        assertNull(game1.getWinner());
         assertEquals(Collections.emptyMap(), game1.getCaptures());
     }
 
@@ -43,6 +43,8 @@ class GameTest {
 
         @Test
         void validMove_placesStoneAndSwitchesTurn() {
+
+            Position pos = new Position(2,2);
 
             game.play(new Position(3, 3));
 
