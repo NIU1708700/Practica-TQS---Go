@@ -5,8 +5,6 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
-import java.util.Collections;
-
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -30,20 +28,20 @@ class GameTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game(new Rules(), board);
+        game = new Game(rules, board);
     }
 
     @Test
     void Game() {
-        game = new Game(rules, board);
-
-        assertEquals(Color.White, game.getTurn());
+        when(board.getHashCode()).thenReturn(12345);
+        game = new Game(rules,board);
+        assertEquals(Color.Black, game.getTurn());
         assertEquals(rules, game.getRules());
         assertEquals(board, game.getBoard());
         assertEquals(0, game.getConsecutivePasses());
         assertFalse(game.isGameOver());
         assertNull(game.getWinner());
-        assertEquals(Collections.emptyList(),game.getBoardHistory());
+        assertEquals(12345,game.getBoardHistory().getLast());
     }
 
     @Nested
@@ -52,11 +50,9 @@ class GameTest {
 
         @Test
         void validMove_callsApply() {
-            Position pos = new Position(3, 3);
-            Board newBoard = mock(Board.class);
-
-            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
-                    .thenReturn(newBoard);
+            Position pos = new Position(3,3);
+            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
+                    .thenReturn(mock(Board.class));
 
             game.play(pos);
 
@@ -65,19 +61,18 @@ class GameTest {
 
         @Test
         void validMove_switchesTurn() {
-            Position pos = new Position(3, 3);
-            Board newBoard = mock(Board.class);
+            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
+                    .thenReturn(mock(Board.class));
 
-            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
-                    .thenReturn(newBoard);
-
-            game.play(pos);
+            game.play(new Position(3,3));
 
             assertEquals(Color.White, game.getTurn());
         }
 
         @Test
         void validMove_resetsConsecutivePasses() {
+            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
+                    .thenReturn(mock(Board.class));
             game.pass();
             assertEquals(1, game.getConsecutivePasses());
             game.play(new Position(3, 3));
@@ -85,18 +80,57 @@ class GameTest {
         }
 
         @Test
+        void validMove_updatesBoardHistory() {
+            Position pos = new Position(3, 3);
+
+            Board newBoard = mock(Board.class);
+            when(newBoard.getHashCode()).thenReturn(12345);
+            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
+                    .thenReturn(newBoard);
+
+            game.play(pos);
+
+            assertEquals(12345, game.getBoardHistory().getLast());
+        }
+
+        @Test
         void illegalMove_throwsIllegalMoveException() {
-            fail("Not implemented yet");
+            Position pos = new Position(3, 3);
+
+            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
+                    .thenThrow(new IlegalMoveException("Illegal move"));
+
+            assertThrows(IlegalMoveException.class, () -> game.play(pos));
         }
 
         @Test
         void illegalMove_leavesStateUnchanged() {
-            fail("Not implemented yet");
+            game.pass();
+            assertEquals(Color.White, game.getTurn());
+            assertEquals(1, game.getConsecutivePasses());
+            int historySizeBefore = game.getBoardHistory().size();
+
+            Position pos = new Position(3, 3);
+            when(rules.apply(eq(board), eq(pos), eq(Color.White), anyList()))
+                    .thenThrow(new IlegalMoveException("Illegal move"));
+
+            assertThrows(IlegalMoveException.class, () -> game.play(pos));
+
+            assertEquals(Color.White, game.getTurn());
+            assertEquals(1, game.getConsecutivePasses());
+            assertEquals(historySizeBefore, game.getBoardHistory().size());
+            assertSame(board, game.getBoard());
+            assertFalse(game.isGameOver());
+            assertNull(game.getWinner());
         }
 
         @Test
         void gameFinished_throwsException() {
-            fail("Not implemented yet");
+            game.resign();
+            assertTrue(game.isGameOver());
+
+            Position pos = new Position(3, 3);
+            assertThrows(IllegalStateException.class, () -> game.play(pos));
         }
     }
 

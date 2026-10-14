@@ -7,12 +7,11 @@ public class Game {
     private final Rules rules;
     private final Board board;
 
+    private final List<Integer> boardHistory;
     private Color turn;
     private int consecutivePasses;
     private boolean gameOver;
     private Color winner;
-    private List<Board> boardHistory;
-    
 
     Rules getRules() { return rules; }
     int getConsecutivePasses() {
@@ -22,11 +21,11 @@ public class Game {
     public Game(Rules rules, Board board){
         this.rules = rules;
         this.board = board;
-        this.turn = Color.White;
+        this.turn = Color.Black;
         this.consecutivePasses = 0;
         this.gameOver = false;
         this.winner = null;
-        this.boardHistory = Collections.emptyList();
+        this.boardHistory = List.of(board.getHashCode());
     }
 
     public void play(Position pos){
@@ -66,7 +65,7 @@ public class Game {
     }
 
 
-    public List<Board> getBoardHistory() {
+    public List<Integer> getBoardHistory() {
         return boardHistory;
     }
 }
