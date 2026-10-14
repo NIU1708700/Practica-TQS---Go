@@ -1,4 +1,6 @@
 package com.go.model;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 public class Game {
@@ -9,6 +11,7 @@ public class Game {
     private int consecutivePasses;
     private boolean gameOver;
     private Color winner;
+    private List<Board> boardHistory;
     
 
     Rules getRules() { return rules; }
@@ -23,6 +26,7 @@ public class Game {
         this.consecutivePasses = 0;
         this.gameOver = false;
         this.winner = null;
+        this.boardHistory = Collections.emptyList();
     }
 
     public void play(Position pos){
@@ -61,5 +65,8 @@ public class Game {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    
+
+    public List<Board> getBoardHistory() {
+        return boardHistory;
+    }
 }

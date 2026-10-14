@@ -1,8 +1,9 @@
 package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.anyList;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.*;
 
 import java.util.Collections;
 
@@ -21,6 +22,9 @@ class GameTest {
 
     @Mock
     private Board board;
+    @Mock
+    private Rules rules;
+
 
     private Game game;
 
@@ -31,7 +35,6 @@ class GameTest {
 
     @Test
     void Game() {
-        Rules rules = new Rules();
         game = new Game(rules, board);
 
         assertEquals(Color.White, game.getTurn());
@@ -40,6 +43,7 @@ class GameTest {
         assertEquals(0, game.getConsecutivePasses());
         assertFalse(game.isGameOver());
         assertNull(game.getWinner());
+        assertEquals(Collections.emptyList(),game.getBoardHistory());
     }
 
     @Nested
@@ -47,12 +51,28 @@ class GameTest {
     class Play {
 
         @Test
-        void validMove_placesStoneAndSwitchesTurn() {
+        void validMove_callsApply() {
             Position pos = new Position(3, 3);
+            Board newBoard = mock(Board.class);
+
+            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
+                    .thenReturn(newBoard);
 
             game.play(pos);
 
-            verify(board).place(pos, Color.Black);
+            verify(rules).apply(board, pos, Color.Black, game.getBoardHistory());
+        }
+
+        @Test
+        void validMove_switchesTurn() {
+            Position pos = new Position(3, 3);
+            Board newBoard = mock(Board.class);
+
+            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
+                    .thenReturn(newBoard);
+
+            game.play(pos);
+
             assertEquals(Color.White, game.getTurn());
         }
 
