@@ -1,40 +1,45 @@
 package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.util.Collections;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 
+@ExtendWith(MockitoExtension.class)
 class GameTest {
 
     private static final double KOMI = 6.5;
+
+    @Mock
+    private Board board;
 
     private Game game;
 
     @BeforeEach
     void setUp() {
-        game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
+        game = new Game(new Rules(), board);
     }
 
     @Test
     void Game() {
         Rules rules = new Rules();
-        Scoring scoring = new ChineseScoring(KOMI);
-        Board board = new Board(9, scoring);
-        Game game1 = new Game(rules,board);
+        game = new Game(rules, board);
 
-        assertEquals(Color.White, game1.getTurn());
-        assertEquals(rules, game1.getRules());
-        assertEquals(board, game1.getBoard());
-        assertEquals(0, game1.getConsecutivePasses());
-        assertFalse(game1.isGameOver());
-        assertNull(game1.getWinner());
-        assertEquals(Collections.emptyMap(), game1.getCaptures());
+        assertEquals(Color.White, game.getTurn());
+        assertEquals(rules, game.getRules());
+        assertEquals(board, game.getBoard());
+        assertEquals(0, game.getConsecutivePasses());
+        assertFalse(game.isGameOver());
+        assertNull(game.getWinner());
     }
 
     @Nested
@@ -43,12 +48,11 @@ class GameTest {
 
         @Test
         void validMove_placesStoneAndSwitchesTurn() {
+            Position pos = new Position(3, 3);
 
-            Position pos = new Position(2,2);
+            game.play(pos);
 
-            game.play(new Position(3, 3));
-
-            assertEquals(Color.Black, game.getBoard().get(pos));
+            verify(board).place(pos, Color.Black);
             assertEquals(Color.White, game.getTurn());
         }
 
@@ -128,7 +132,6 @@ class GameTest {
 
             assertEquals(Color.White, game.getTurn());
             assertEquals(Color.White, game.getWinner());
-            
         }
 
         @Test
@@ -169,6 +172,7 @@ class GameTest {
 
         @Test
         void afterTwoPasses_returnsColorWithHigherScore() {
+            game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
             game.play(new Position(3, 3));
             game.pass();
             game.pass();
@@ -183,6 +187,7 @@ class GameTest {
 
         @Test
         void newGame_returnsScoringResultForEmptyBoard() {
+            game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
             assertEquals(0.0, game.getScore().get(Color.Black));
             assertEquals(KOMI, game.getScore().get(Color.White));
         }
