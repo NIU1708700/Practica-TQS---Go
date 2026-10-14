@@ -18,19 +18,18 @@ class GameTest {
 
     @BeforeEach
     void setUp() {
-        game = new Game();
+        game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
     }
 
     @Test
     void Game() {
         Rules rules = new Rules();
         Scoring scoring = new ChineseScoring(KOMI);
-        Board board = new Board(9);
-        Game game1 = new Game(rules,scoring,board);
+        Board board = new Board(9, scoring);
+        Game game1 = new Game(rules,board);
 
         assertEquals(Color.White, game1.getTurn());
         assertEquals(rules, game1.getRules());
-        assertEquals(scoring, game1.getScoring());
         assertEquals(board, game1.getBoard());
         assertEquals(0, game1.getConsecutivePasses());
         assertEquals(false, game1.isGameOver());
@@ -44,21 +43,19 @@ class GameTest {
 
         @Test
         void validMove_placesStoneAndSwitchesTurn() {
-            // Arrange
-            Position pos = new Position(3, 3);
-            Color mover = game.getTurn();
 
-            // Act
-            game.play(pos);
+            game.play(new Position(3, 3));
 
-            // Assert
-            assertEquals(Optional.of(mover), game.getBoard().get(pos));
-            assertEquals(mover.opposite(), game.getTurn());
+            assertEquals(Color.Black, game.getBoard().get(pos));
+            assertEquals(Color.White, game.getTurn());
         }
 
         @Test
         void validMove_resetsConsecutivePasses() {
-            fail("Not implemented yet");
+            game.pass();
+            assertEquals(1, game.getConsecutivePasses());
+            game.play(new Position(3, 3));
+            assertEquals(0, game.getConsecutivePasses());
         }
 
         @Test
@@ -83,17 +80,38 @@ class GameTest {
 
         @Test
         void onePass_switchesTurnAndGameContinues() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
+            game.pass();
+
+            assertEquals(Color.White, game.getTurn());
+            assertEquals(1, game.getConsecutivePasses());
+            assertFalse(game.isGameOver());
         }
 
         @Test
         void twoConsecutivePasses_finishesGame() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
+            assertFalse(game.isGameOver());
+            assertEquals(0, game.getConsecutivePasses());
+            game.pass();
+            game.pass();
+
+            assertEquals(2, game.getConsecutivePasses());
+            assertEquals(Color.Black, game.getTurn());
+            assertTrue(game.isGameOver());
         }
 
         @Test
         void passThenMove_doesNotFinishGame() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
+            assertFalse(game.isGameOver());
+            assertEquals(0, game.getConsecutivePasses());
+            game.pass();
+            game.play(new Position(3, 3));
+
+            assertEquals(0, game.getConsecutivePasses());
+            assertEquals(Color.Black, game.getTurn());
+            assertFalse(game.isGameOver());
         }
     }
 
@@ -103,12 +121,20 @@ class GameTest {
 
         @Test
         void currentPlayerResigns_otherPlayerWins() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
+            game.resign();
+
+            assertEquals(Color.White, game.getTurn());
+            assertEquals(Color.White, game.getWinner());
+            
         }
 
         @Test
         void resign_finishesGame() {
-            fail("Not implemented yet");
+            assertFalse(game.isGameOver());
+            game.resign();
+
+            assertTrue(game.isGameOver());
         }
     }
 
@@ -118,12 +144,14 @@ class GameTest {
 
         @Test
         void newGame_blackMovesFirst() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
         }
 
         @Test
         void afterOneMove_isWhiteTurn() {
-            fail("Not implemented yet");
+            assertEquals(Color.Black, game.getTurn());
+            game.play(new Position(3, 3));
+            assertEquals(Color.White, game.getTurn());
         }
     }
 
@@ -133,12 +161,17 @@ class GameTest {
 
         @Test
         void gameInProgress_returnsNull() {
-            fail("Not implemented yet");
+            assertFalse(game.isGameOver());
+            assertNull(game.getWinner());
         }
 
         @Test
         void afterTwoPasses_returnsColorWithHigherScore() {
-            fail("Not implemented yet");
+            game.play(new Position(3, 3));
+            game.pass();
+            game.pass();
+            assertTrue(game.isGameOver());
+            assertEquals(Color.White, game.getWinner());
         }
     }
 
@@ -148,7 +181,8 @@ class GameTest {
 
         @Test
         void newGame_returnsScoringResultForEmptyBoard() {
-            fail("Not implemented yet");
+            assertEquals(0.0, game.getScore().get(Color.Black));
+            assertEquals(KOMI, game.getScore().get(Color.White));
         }
     }
 }
