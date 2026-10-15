@@ -3,122 +3,105 @@ title Joc del Go - Model (MVC)
 
 package "com.go.model" {
 
-  ' ===== Partida =====
-  class Juego {
-    - turno : Color
-    - tauler : Tauler
-    - historial : List<Tauler>
-    - pasesSeguidos : int
-    - acabada : boolean
-    - ganador : Color
-    - reglas : Reglas
-    - puntuacion : Puntuacion
-    + Juego(tauler : Tauler, reglas : Reglas, puntuacion : Puntuacion)
-    + jugar(pos : Posicion) : void
-    + pasar() : void
-    + rendirse() : void
-    + getTurno() : Color
-    + getTauler() : Tauler
-    + estaAcabada() : boolean
-    + getGanador() : Color
-    + getPuntos() : Map<Color, Double>
+  class Game {
+    - boardHistory : List<Integer>
+    - consecutivePasses : int
+    - gameOver : boolean
+    + Game(rules : Rules, board : Board)
+    + play(pos : Position) : void
+    + pass() : void
+    + resign() : void
+    + getBoard() : Board
+    + getTurn() : Color
+    + getWinner() : Color
+    + getCaptures() : Map<Color, Integer>
+    + isGameOver() : boolean
+    + getScore() : Map<Color, Double>
+    + getBoardHistory() : List<Integer>
+    ~ getRules() : Rules
+    ~ getConsecutivePasses() : int
   }
 
-  ' ===== Reglas =====
-  class Reglas {
-    + aplicar(tauler : Tauler, pos : Posicion, color : Color, historial : List<Tauler>) : Tauler
-  }
-  note right of Reglas
-    1. Dentro del tablero y casilla vacía
-    2. Copia del tablero
-    3. Coloca la ficha en la copia
-    4. Retira los grupos rivales sin libertades
-    5. Suicidio: ¿grupo propio sin libertades?
-    6. Ko: ¿copia igual a una del historial?
-    7. Devuelve el tablero nuevo
-    (si falla, lanza JugadaIlegalException)
-  end note
-
-  class JugadaIlegalException {
-    + JugadaIlegalException(mensaje : String)
+  class Rules {
+    + apply(actualBoard : Board, pos : Position, color : Color, boardHistory : List<Integer>) : Board
   }
 
-  ' ===== Puntuacion =====
-  class Puntuacion {
+  class IlegalMoveException {
+    + IlegalMoveException(message : String)
+  }
+
+  abstract class Scoring {
     - komi : double
-    + Puntuacion(komi : double)
-    + calcular(tauler : Tauler) : Map<Color, Double>
-    + ganador(tauler : Tauler) : Color
-  }
-  note right of Puntuacion
-    Puntuación por área:
-    fichas propias + territorio rodeado
-    (+ komi para las blancas)
-  end note
-
-  ' ===== Tablero =====
-  class Tauler {
-    - tamano : int
-    - casillas : Color[][]
-    + Tauler(tamano : int)
-    + getTamano() : int
-    + get(pos : Posicion) : Optional<Color>
-    + colocar(pos : Posicion, color : Color) : void
-    + quitar(pos : Posicion) : void
-    + estaDentro(pos : Posicion) : boolean
-    + vecinos(pos : Posicion) : List<Posicion>
-    + grupoEn(pos : Posicion) : Grupo
-    + contar(color : Color) : int
-    + copia() : Tauler
-    + equals(o : Object) : boolean
-    + hashCode() : int
+    + Scoring(komi : double)
+    + {abstract} calculate(board : Board) : Map<Color, Double>
   }
 
-  class Grupo {
-    - color : Color
-    - piedras : Set<Posicion>
-    - libertades : Set<Posicion>
-    + getColor() : Color
-    + getPiedras() : Set<Posicion>
-    + getLibertades() : Set<Posicion>
-    + tamano() : int
-    + sinLibertades() : boolean
+  class ChineseScoring {
+    + ChineseScoring(komi : double)
+    + calculate(board : Board) : Map<Color, Double>
   }
 
-  class Posicion <<record>> {
-    + fila : int
-    + columna : int
-    + adyacentes() : List<Posicion>
+  class JapaneseScoring {
+    + JapaneseScoring(komi : double)
+    + calculate(board : Board) : Map<Color, Double>
+  }
+
+  class Board {
+    - size : int
+    - captures : Map<Color, Integer>
+    ~ Board(size : int, scoring : Scoring)
+    + getSize() : int
+    + get(position : Position) : Optional<Color>
+    + place(position : Position, color : Color) : void
+    + remove(position : Position) : void
+    + isInside(position : Position) : boolean
+    + getNeighbors(position : Position) : List<Position>
+    + getGroupAt(position : Position) : Group
+    + count(color : Color) : int
+    + copy() : Board
+    + isEqual(object : Object) : boolean
+    + getHashCode() : int
+    + calculateScore() : Map<Color, Double>
+  }
+
+  class Group {
+  }
+
+  class Position {
+    ~ x : int
+    ~ y : int
+    + Position(x : int, y : int)
   }
 
   enum Color {
-    NEGRO
-    BLANCO
-    + contrario() : Color
+    Black
+    White
+    + opposite() : Color
   }
 }
 
 class RuntimeException
-JugadaIlegalException --|> RuntimeException
+IlegalMoveException --|> RuntimeException
+ChineseScoring --|> Scoring
+JapaneseScoring --|> Scoring
 
-' ===== Relaciones =====
-' Continua (-->): la guarda como atributo
-' Discontinua (..>): solo la usa (parametro, la crea o la lanza)
-Juego --> "1" Tauler : tablero actual
-Juego --> "*" Tauler : historial (ko)
-Juego --> Reglas
-Juego --> Puntuacion
-Juego --> Color : turno / ganador
+Game --> "1" Rules : rules
+Game --> "1" Board : board
+Game --> "1" Color : turn
+Game --> "0..1" Color : winner
 
-Reglas ..> Tauler : usa
-Reglas ..> JugadaIlegalException : lanza
+Rules ..> Board : usa
+Rules ..> Position
+Rules ..> Color
+Rules ..> IlegalMoveException : lanza
 
-Puntuacion ..> Tauler : usa
+Scoring ..> Board : usa
+Scoring ..> Color
 
-Tauler --> Color
-Tauler ..> Posicion
-Tauler ..> Grupo : crea
-Grupo --> Posicion
-Grupo --> Color
+Board --> "1" Scoring : scoring
+Board --> "*" Color : intersections
+Board ..> Position
+Board ..> Group : crea
 
 @enduml
+
