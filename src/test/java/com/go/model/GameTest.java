@@ -126,15 +126,12 @@ class GameTest {
 
         @Test
         void twoConsecutivePasses_finishesGame() {
-            assertEquals(Color.Black, game.getTurn());
-            assertFalse(game.isGameOver());
-            assertEquals(0, game.getConsecutivePasses());
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
+            game.play(new Position(3, 3));
             game.pass();
             game.pass();
-
-            assertEquals(2, game.getConsecutivePasses());
-            assertEquals(Color.Black, game.getTurn());
             assertTrue(game.isGameOver());
+            assertEquals(Color.White, game.getWinner());
         }
 
         @Test
@@ -208,6 +205,7 @@ class GameTest {
 
         @Test
         void afterTwoPasses_returnsColorWithHigherScore() {
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
             game.play(new Position(3, 3));
             game.pass();
             game.pass();

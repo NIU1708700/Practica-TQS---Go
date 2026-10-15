@@ -45,9 +45,10 @@ public class Game {
         if (gameOver) {
             throw new IllegalStateException("Game is over.");
         }
+        
         turn = turn.opposite();
         consecutivePasses++;
-        if (consecutivePasses >= 2) {
+        if (consecutivePasses == 2) {
             gameOver = true;
             Map<Color, Double> score = board.calculateScore();
             if (score.get(Color.Black) > score.get(Color.White)) {
@@ -57,6 +58,7 @@ public class Game {
             } else {
                 winner = null; 
             }
+            gameOver = true;
         }
         this.invariant();
     }
