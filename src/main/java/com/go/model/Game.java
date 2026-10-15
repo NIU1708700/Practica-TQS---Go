@@ -7,16 +7,22 @@ public class Game {
 
     private Color turn;
     private int consecutivePasses;
-    private boolean GameOver;
+    private boolean gameOver;
     private Color winner;
     
 
     Rules getRules() { return rules; }
-    int getConsecutivePasses() {return consecutivePasses;}
+    int getConsecutivePasses() {
+        return consecutivePasses;
+    }
 
     public Game(Rules rules, Board board){
         this.rules = rules;
         this.board = board;
+        this.turn = Color.White;
+        this.consecutivePasses = 0;
+        this.gameOver = false;
+        this.winner = null;
     }
 
     public void play(Position pos){
@@ -32,15 +38,15 @@ public class Game {
     }
 
     public Board getBoard(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return board;
     }
 
     public Color getTurn(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return turn;
     }
 
     public Color getWinner(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return winner;
     }
     
     public Map<Color, Integer> getCaptures(){
@@ -48,7 +54,7 @@ public class Game {
     }
 
     public boolean isGameOver(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        return gameOver;
     }
 
     public Map<Color, Double> getScore(){
