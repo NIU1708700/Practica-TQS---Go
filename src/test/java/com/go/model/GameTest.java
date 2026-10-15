@@ -1,8 +1,6 @@
 package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 import java.util.Map;
@@ -35,7 +33,6 @@ class GameTest {
 
     @Test
     void Game() {
-        when(board.getHashCode()).thenReturn(12345);
         game = new Game(rules,board);
         assertEquals(Color.Black, game.getTurn());
         assertEquals(rules, game.getRules());
@@ -43,7 +40,6 @@ class GameTest {
         assertEquals(0, game.getConsecutivePasses());
         assertFalse(game.isGameOver());
         assertNull(game.getWinner());
-        assertEquals(12345,game.getBoardHistory().getLast());
     }
 
     @Nested
@@ -53,19 +49,14 @@ class GameTest {
         @Test
         void validMove_callsApply() {
             Position pos = new Position(3,3);
-            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
-                    .thenReturn(mock(Board.class));
 
             game.play(pos);
 
-            verify(rules).apply(board, pos, Color.Black, game.getBoardHistory());
+            verify(rules).apply(pos, Color.Black);
         }
 
         @Test
         void validMove_switchesTurn() {
-            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
-                    .thenReturn(mock(Board.class));
-
             game.play(new Position(3,3));
 
             assertEquals(Color.White, game.getTurn());
@@ -73,8 +64,6 @@ class GameTest {
 
         @Test
         void validMove_resetsConsecutivePasses() {
-            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
-                    .thenReturn(mock(Board.class));
             game.pass();
             assertEquals(1, game.getConsecutivePasses());
             game.play(new Position(3, 3));
@@ -84,25 +73,11 @@ class GameTest {
         }
 
         @Test
-        void validMove_updatesBoardHistory() {
-            Position pos = new Position(3, 3);
-
-            Board newBoard = mock(Board.class);
-            when(newBoard.getHashCode()).thenReturn(12345);
-            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
-                    .thenReturn(newBoard);
-
-            game.play(pos);
-
-            assertEquals(12345, game.getBoardHistory().getLast());
-        }
-
-        @Test
         void illegalMove_throwsIllegalMoveException() {
             Position pos = new Position(3, 3);
 
-            when(rules.apply(eq(board), eq(pos), eq(Color.Black), anyList()))
-                    .thenThrow(new IlegalMoveException("Illegal move"));
+            doThrow(new IlegalMoveException("Illegal move"))
+                    .when(rules).apply(pos, Color.Black);
 
             assertThrows(IlegalMoveException.class, () -> game.play(pos));
         }
@@ -112,17 +87,15 @@ class GameTest {
             game.pass();
             assertEquals(Color.White, game.getTurn());
             assertEquals(1, game.getConsecutivePasses());
-            int historySizeBefore = game.getBoardHistory().size();
 
             Position pos = new Position(3, 3);
-            when(rules.apply(eq(board), eq(pos), eq(Color.White), anyList()))
-                    .thenThrow(new IlegalMoveException("Illegal move"));
+            doThrow(new IlegalMoveException("Illegal move"))
+                    .when(rules).apply(pos, Color.White);
 
             assertThrows(IlegalMoveException.class, () -> game.play(pos));
 
             assertEquals(Color.White, game.getTurn());
             assertEquals(1, game.getConsecutivePasses());
-            assertEquals(historySizeBefore, game.getBoardHistory().size());
             assertSame(board, game.getBoard());
             assertFalse(game.isGameOver());
             assertNull(game.getWinner());
@@ -200,8 +173,6 @@ class GameTest {
 
         @Test
         void afterMove_ChangeTurn() {
-            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
-                    .thenReturn(mock(Board.class));
             assertEquals(Color.Black, game.getTurn());
             game.play(new Position(3, 3));
             assertEquals(Color.White, game.getTurn());
@@ -222,7 +193,8 @@ class GameTest {
 
         @Test
         void afterTwoPasses_returnsColorWithHigherScore() {
-            game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
+            Board realBoard = new Board(9, new ChineseScoring(KOMI));
+            game = new Game(new Rules(realBoard), realBoard);
             game.play(new Position(3, 3));
             game.pass();
             game.pass();
