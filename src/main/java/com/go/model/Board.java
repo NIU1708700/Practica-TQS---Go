@@ -63,4 +63,8 @@ public class Board {
     public int getHashCode() {
         throw new UnsupportedOperationException("Not implemented yet");
     }
+
+    public Map<Color, Double> calculateScore() {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
 }

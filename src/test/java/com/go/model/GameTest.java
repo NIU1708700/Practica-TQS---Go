@@ -5,6 +5,8 @@ import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
+import java.util.Map;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -77,6 +79,8 @@ class GameTest {
             assertEquals(1, game.getConsecutivePasses());
             game.play(new Position(3, 3));
             assertEquals(0, game.getConsecutivePasses());
+            assertEquals(Color.Black, game.getTurn());
+            assertFalse(game.isGameOver());
         }
 
         @Test
@@ -161,18 +165,6 @@ class GameTest {
             assertTrue(game.isGameOver());
         }
 
-        @Test
-        void passThenMove_doesNotFinishGame() {
-            assertEquals(Color.Black, game.getTurn());
-            assertFalse(game.isGameOver());
-            assertEquals(0, game.getConsecutivePasses());
-            game.pass();
-            game.play(new Position(3, 3));
-
-            assertEquals(0, game.getConsecutivePasses());
-            assertEquals(Color.Black, game.getTurn());
-            assertFalse(game.isGameOver());
-        }
     }
 
     @Nested
@@ -207,10 +199,14 @@ class GameTest {
         }
 
         @Test
-        void afterOneMove_isWhiteTurn() {
+        void afterMove_ChangeTurn() {
+            when(rules.apply(eq(board), eq(new Position(3, 3)), eq(Color.Black), anyList()))
+                    .thenReturn(mock(Board.class));
             assertEquals(Color.Black, game.getTurn());
             game.play(new Position(3, 3));
             assertEquals(Color.White, game.getTurn());
+            game.play(new Position(3, 1));
+            assertEquals(Color.Black, game.getTurn());
         }
     }
 
@@ -241,9 +237,11 @@ class GameTest {
 
         @Test
         void newGame_returnsScoringResultForEmptyBoard() {
-            game = new Game(new Rules(), new Board(9, new ChineseScoring(KOMI)));
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 0.0, Color.White, KOMI));
+
             assertEquals(0.0, game.getScore().get(Color.Black));
             assertEquals(KOMI, game.getScore().get(Color.White));
+            verify(board, atLeastOnce()).calculateScore();
         }
     }
 }

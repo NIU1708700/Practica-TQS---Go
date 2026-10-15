@@ -9,6 +9,6 @@ public abstract class Scoring {
         this.komi = komi;
     }
 
-    public abstract Map<Color, Double> calculate();
+    public abstract Map<Color, Double> calculate(Board board);
 
 }

@@ -8,7 +8,7 @@ public class ChineseScoring extends Scoring {
     }
 
     @Override
-    public Map<Color, Double> calculate(){
+    public Map<Color, Double> calculate(Board board) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 }
