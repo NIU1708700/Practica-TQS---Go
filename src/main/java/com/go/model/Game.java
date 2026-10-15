@@ -58,7 +58,6 @@ public class Game {
             } else {
                 winner = null; 
             }
-            gameOver = true;
         }
         this.invariant();
     }

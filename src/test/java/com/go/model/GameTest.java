@@ -136,6 +136,7 @@ class GameTest {
 
         @Test
         void gameFinished_throwsException() {
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
             game.pass();
             game.pass();
             assertTrue(game.isGameOver());
