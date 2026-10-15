@@ -16,7 +16,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GameTest {
 
-    private static final double KOMI = 6.5;
 
     @Mock
     private Board board;
@@ -138,6 +137,15 @@ class GameTest {
             assertTrue(game.isGameOver());
         }
 
+        @Test
+        void gameFinished_throwsException() {
+            game.pass();
+            game.pass();
+            assertTrue(game.isGameOver());
+
+            assertThrows(IllegalStateException.class, () -> game.pass());
+        }
+
     }
 
     @Nested
@@ -151,6 +159,13 @@ class GameTest {
 
             assertEquals(Color.White, game.getTurn());
             assertEquals(Color.White, game.getWinner());
+        }
+        @Test 
+        void resign_afterGameOver_throwsException() {
+            game.resign();
+            assertTrue(game.isGameOver());
+
+            assertThrows(IllegalStateException.class, () -> game.resign());
         }
 
         @Test
@@ -193,8 +208,6 @@ class GameTest {
 
         @Test
         void afterTwoPasses_returnsColorWithHigherScore() {
-            Board realBoard = new Board(9, new ChineseScoring(KOMI));
-            game = new Game(new Rules(realBoard), realBoard);
             game.play(new Position(3, 3));
             game.pass();
             game.pass();
@@ -209,10 +222,10 @@ class GameTest {
 
         @Test
         void newGame_returnsScoringResultForEmptyBoard() {
-            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 0.0, Color.White, KOMI));
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
 
-            assertEquals(0.0, game.getScore().get(Color.Black));
-            assertEquals(KOMI, game.getScore().get(Color.White));
+            assertEquals(18.0, game.getScore().get(Color.Black));
+            assertEquals(23.5, game.getScore().get(Color.White));
             verify(board, atLeastOnce()).calculateScore();
         }
     }

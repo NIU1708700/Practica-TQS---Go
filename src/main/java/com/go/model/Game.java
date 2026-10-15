@@ -49,7 +49,14 @@ public class Game {
         consecutivePasses++;
         if (consecutivePasses >= 2) {
             gameOver = true;
-            winner = turn.opposite();
+            Map<Color, Double> score = board.calculateScore();
+            if (score.get(Color.Black) > score.get(Color.White)) {
+                winner = Color.Black;
+            } else if (score.get(Color.White) > score.get(Color.Black)) {
+                winner = Color.White;
+            } else {
+                winner = null; 
+            }
         }
         this.invariant();
     }
@@ -61,6 +68,7 @@ public class Game {
         }
         gameOver = true;
         winner = turn.opposite();
+        turn = turn.opposite();
         this.invariant();
     }
 
@@ -75,12 +83,10 @@ public class Game {
     }
 
     public Color getWinner(){
-        assert !gameOver || winner != null;
         return winner;
     }
 
     public boolean isGameOver(){
-        assert !gameOver || winner != null;
         return gameOver;
     }
 
@@ -92,7 +98,6 @@ public class Game {
     private void invariant() {
         assert consecutivePasses >= 0 && consecutivePasses <= 2;
         assert turn == Color.Black || turn == Color.White;
-        assert !gameOver || winner != null;
         assert board != null;
         assert rules != null;
     }
