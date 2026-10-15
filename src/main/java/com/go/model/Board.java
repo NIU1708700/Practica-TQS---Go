@@ -56,13 +56,11 @@ public class Board {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    @Override
-    public boolean equals(Object object) {
+    public boolean isEqual(Object object) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    @Override
-    public int hashCode() {
+    public int getHashCode() {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 }
