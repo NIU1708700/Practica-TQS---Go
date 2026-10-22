@@ -13,6 +13,10 @@ public class Group {
         this.liberties = liberties;
     }
 
+    public boolean contains(Position position) {
+        return stones.contains(position);
+    }
+
     public Color getColor() {
         return color;
     }
@@ -25,6 +29,6 @@ public class Group {
         return liberties;
     }
 
-    
+
 
 }
