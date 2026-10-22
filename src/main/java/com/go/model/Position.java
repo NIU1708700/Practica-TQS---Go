@@ -16,6 +16,9 @@ public class Position {
         return x == position.x && y == position.y;
     }
 
+    public int getHashCode() {
+    }
+
     public int getRow() {
         return x;
     }

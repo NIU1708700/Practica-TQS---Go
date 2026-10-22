@@ -1,6 +1,9 @@
 package com.go.model;
 
-import org.junit.jupiter.api.BeforeEach;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -47,5 +50,29 @@ public class PositionTest {
         }
     }
 
+    @Nested
+    @DisplayName("getHashCode()")
+    class GetHashCode {
+
+        @Test 
+        void sameCoordinatesHaveSameHashCode() {
+            position = new Position(3,3);
+            Position other = new Position(3,3);
+            assertEquals(position.getHashCode(), other.getHashCode());
+        }
+
+        @Test
+        void differentCoordinatesHaveDifferentHashCode() {
+            position = new Position(3,3);
+            Position other = new Position(4,4);
+            assertFalse(position.getHashCode() == other.getHashCode());
+        }
+
+        @Test 
+        void sameObjectHasSameHashCode() {
+            position = new Position(3,3);
+            assertEquals(position.getHashCode(), position.getHashCode());
+        }
+    }
 
 }
