@@ -17,6 +17,9 @@ public class Board {
 
 
     Board(int size, Scoring scoring) {
+        assert size > 0;
+        assert scoring != null;
+
         this.size = size;
         this.scoring = scoring;
     }
