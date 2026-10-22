@@ -17,7 +17,8 @@ public class Board {
 
 
     Board(int size, Scoring scoring) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.size = size;
+        this.scoring = scoring;
     }
 
     public int getSize() {
