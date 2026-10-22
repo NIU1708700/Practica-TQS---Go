@@ -1,5 +1,7 @@
 package com.go.model;
 
+import java.util.Objects;
+
 public class Position {
     int x;
     int y;
@@ -17,6 +19,7 @@ public class Position {
     }
 
     public int getHashCode() {
+        return Objects.hash(x, y);
     }
 
     public int getRow() {
