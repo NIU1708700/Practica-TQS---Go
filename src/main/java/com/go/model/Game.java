@@ -7,7 +7,6 @@ public class Game {
     private final Rules rules;
     private final Board board;
 
-    private final List<Integer> boardHistory;
     private Color turn;
     private int consecutivePasses;
     private boolean gameOver;
@@ -25,35 +24,67 @@ public class Game {
         this.consecutivePasses = 0;
         this.gameOver = false;
         this.winner = null;
-        this.boardHistory = List.of(board.getHashCode());
+        this.invariant();
     }
 
     public void play(Position pos){
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.invariant();
+        
+        if (gameOver) {
+            throw new IllegalStateException("Game is over.");
+        }
+        
+        rules.apply(pos, turn);
+        turn = turn.opposite();
+        consecutivePasses = 0;
+        this.invariant();
     }
 
     public void pass(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.invariant();
+        if (gameOver) {
+            throw new IllegalStateException("Game is over.");
+        }
+        
+        turn = turn.opposite();
+        consecutivePasses++;
+        if (consecutivePasses == 2) {
+            gameOver = true;
+            Map<Color, Double> score = board.calculateScore();
+            if (score.get(Color.Black) > score.get(Color.White)) {
+                winner = Color.Black;
+            } else if (score.get(Color.White) > score.get(Color.Black)) {
+                winner = Color.White;
+            } else {
+                winner = null; 
+            }
+        }
+        this.invariant();
     }
 
     public void resign(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        this.invariant();
+        if (gameOver) {
+            throw new IllegalStateException("Game is over.");
+        }
+        gameOver = true;
+        winner = turn.opposite();
+        turn = turn.opposite();
+        this.invariant();
     }
 
     public Board getBoard(){
+        assert board != null;
         return board;
     }
 
     public Color getTurn(){
+        assert turn == Color.Black || turn == Color.White;
         return turn;
     }
 
     public Color getWinner(){
         return winner;
-    }
-    
-    public Map<Color, Integer> getCaptures(){
-        throw new UnsupportedOperationException("Not implemented yet");
     }
 
     public boolean isGameOver(){
@@ -61,11 +92,16 @@ public class Game {
     }
 
     public Map<Color, Double> getScore(){
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert board != null;
+        return board.calculateScore();
+    }
+
+    private void invariant() {
+        assert consecutivePasses >= 0 && consecutivePasses <= 2;
+        assert turn == Color.Black || turn == Color.White;
+        assert board != null;
+        assert rules != null;
     }
 
 
-    public List<Integer> getBoardHistory() {
-        return boardHistory;
-    }
 }
