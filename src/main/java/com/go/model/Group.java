@@ -1,5 +1,7 @@
 package com.go.model;
 
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 
 public class Group {
@@ -9,12 +11,29 @@ public class Group {
 
     public Group(Color color, Set<Position> stones, Set<Position> liberties) {
         this.color = color;
-        this.stones = stones;
-        this.liberties = liberties;
+        this.stones = new HashSet<>(stones);
+        this.liberties = new HashSet<>(liberties);
+        assert invariants();
     }
 
     public boolean contains(Position position) {
         return stones.contains(position);
+    }
+
+    public void addStone(Position position) {
+        stones.add(position);
+        liberties.remove(position);
+        assert invariants();
+    }
+
+    public void addLiberty(Position position) {
+        liberties.add(position);
+        assert invariants();
+    }
+    
+    public void removeLiberty(Position position) {
+        liberties.remove(position);
+        assert invariants();
     }
 
     public Color getColor() {
@@ -29,6 +48,9 @@ public class Group {
         return liberties;
     }
 
+    private boolean invariants() {
+        return color != null && !stones.isEmpty() && Collections.disjoint(stones, liberties);
+    }
 
 
 }
