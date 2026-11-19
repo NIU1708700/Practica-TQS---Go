@@ -58,20 +58,20 @@ public class PositionTest {
         void sameCoordinatesHaveSameHashCode() {
             position = new Position(3,3);
             Position other = new Position(3,3);
-            assertEquals(position.getHashCode(), other.getHashCode());
+            assertEquals(position.hashCode(), other.hashCode());
         }
 
         @Test
         void differentCoordinatesHaveDifferentHashCode() {
             position = new Position(3,3);
             Position other = new Position(4,4);
-            assertFalse(position.getHashCode() == other.getHashCode());
+            assertFalse(position.hashCode() == other.hashCode());
         }
 
         @Test 
         void sameObjectHasSameHashCode() {
             position = new Position(3,3);
-            assertEquals(position.getHashCode(), position.getHashCode());
+            assertEquals(position.hashCode(), position.hashCode());
         }
     }
 
