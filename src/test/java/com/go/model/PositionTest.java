@@ -2,6 +2,7 @@ package com.go.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -16,9 +17,19 @@ public class PositionTest {
         position = new Position(3,3);
         assertEquals(3, position.getRow());
         assertEquals(3, position.getCol());
-
     }
 
+    @Test 
+    void negativeCoordinatesThrowAssertionError() {
+        AssertionError thrown = assertThrows(AssertionError.class, () -> {
+            position = new Position(-1, 3);
+        });
+        assertEquals("Les coordenades no poden ser negatives", thrown.getMessage());
+        thrown = assertThrows(AssertionError.class, () -> {
+            position = new Position(0, -3);
+        });
+        assertEquals("Les coordenades no poden ser negatives", thrown.getMessage());
+    }
     @Nested 
     @DisplayName("equals()")
     class Equals {
@@ -52,7 +63,7 @@ public class PositionTest {
 
     @Nested
     @DisplayName("getHashCode()")
-    class GetHashCode {
+    class hashCode {
 
         @Test 
         void sameCoordinatesHaveSameHashCode() {
