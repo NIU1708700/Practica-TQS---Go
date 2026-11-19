@@ -12,9 +12,6 @@ public class Board {
     private Color[][] intersections;
 
     private Map<Color, Integer> captures;
-    
-
-
 
     Board(int size, Scoring scoring) {
         assert size > 0;
@@ -25,7 +22,7 @@ public class Board {
     }
 
     public int getSize() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return this.size;
     }
 
     public Optional<Color> get(Position position) {
