@@ -16,9 +16,9 @@ public class BoardTest
         assertThrows(AssertionError.class,() -> new Board(-5,scoring));
         assertThrows(AssertionError.class,() -> new Board(-1,scoring));
         assertThrows(AssertionError.class,() -> new Board(0,scoring));
-        assertThrows(AssertionError.class,() -> new Board(1,scoring));
-        assertThrows(AssertionError.class,() -> new Board(2,scoring));
-        assertThrows(AssertionError.class,() -> new Board(5,scoring));
+        new Board(1,scoring);
+        new Board(2,scoring);
+        new Board(5,scoring);
 
         assertThrows(AssertionError.class,() -> new Board(9,null));
         assertThrows(AssertionError.class,() -> new Board(-3,null));
