@@ -41,6 +41,63 @@ public class GroupTest {
         }
     }
 
+    @Nested
+    @DisplayName("addStone()")
+    class AddStone {
+
+        @Test 
+        void addNewStone() {
+            Position newStone = new Position(1, 3);
+            group.addStone(newStone);
+            assertTrue(group.contains(newStone));
+        }
+
+        @Test 
+        void addStoneAlreadyInGroup() {
+            Position existingStone = new Position(1, 1);
+            group.addStone(existingStone);
+            assertEquals(2, group.getStones().size());
+        }
+    }
+
+    @Nested 
+    @DisplayName("addLiberty()")
+    class AddLiberty {
+
+        @Test 
+        void addNewLiberty() {
+            Position newLiberty = new Position(1, 0);
+            group.addLiberty(newLiberty);
+            assertTrue(group.getLiberties().contains(newLiberty));
+        }
+
+        @Test 
+        void addLibertyAlreadyInGroup() {
+            Position existingLiberty = new Position(0, 1);
+            group.addLiberty(existingLiberty);
+            assertEquals(2, group.getLiberties().size());
+        }
+    }
+    
+    @Nested 
+    @DisplayName ("removeLiberty()")
+    class RemoveLiberty {
+
+        @Test 
+        void removeExistingLiberty() {
+            Position libertyToRemove = new Position(0, 1);
+            group.removeLiberty(libertyToRemove);
+            assertFalse(group.getLiberties().contains(libertyToRemove));
+        }
+
+        @Test 
+        void removeNonExistingLiberty() {
+            Position nonExistingLiberty = new Position(3, 3);
+            group.removeLiberty(nonExistingLiberty);
+            assertEquals(2, group.getLiberties().size());
+        }
+    }
+
     @Test 
     void getColorTest() {
         assertEquals(Color.Black, group.getColor());
