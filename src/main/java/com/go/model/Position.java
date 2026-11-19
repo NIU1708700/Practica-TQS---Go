@@ -3,12 +3,13 @@ package com.go.model;
 import java.util.Objects;
 
 public class Position {
-    int x;
-    int y;
+    private final int x;
+    private final int y;
 
     public Position(int x, int y) {
         this.x = x;
         this.y = y;
+        assert x >= 0 && y >= 0 : "Les coordenades no poden ser negatives";
     }
 
     @Override
@@ -31,5 +32,6 @@ public class Position {
     public int getCol() {
         return y;
     }
+
 
 }
