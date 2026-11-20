@@ -211,6 +211,6 @@ public class Board {
     }
 
     public Map<Color, Double> calculateScore() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return scoring.calculate(this);
     }
 }
