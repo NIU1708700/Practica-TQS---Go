@@ -97,11 +97,20 @@ public class Board {
     }
 
     public Board updateCaptures(int amount, Color color) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert amount >= 0;
+        assert color != null;
+
+        Board result = copy();
+        result.captures.merge(color, amount, Integer::sum);
+
+        assert result.invariant();
+        return result;
     }
 
     public int getCaptures(Color color) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert color != null;
+
+        return captures.get(color);
     }
 
     public Board copy() {
