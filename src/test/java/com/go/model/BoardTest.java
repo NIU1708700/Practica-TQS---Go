@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -575,6 +576,116 @@ public class BoardTest
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.updateCaptures(1, null));
+        }
+    }
+
+    @Nested
+    @DisplayName("getNeighbors(Position)")
+    class GetNeighbors {
+
+        // Position has no equals(), so compare by coordinates
+        private boolean contains(List<Position> positions, int x, int y) {
+            for (Position p : positions) {
+                if (p.x == x && p.y == y) return true;
+            }
+            return false;
+        }
+
+        @Test
+        void center_hasFourOrthogonalNeighbors() {
+            List<Position> neighbors = board.getNeighbors(new Position(4, 4));
+
+            assertEquals(4, neighbors.size());
+            assertTrue(contains(neighbors, 3, 4));
+            assertTrue(contains(neighbors, 5, 4));
+            assertTrue(contains(neighbors, 4, 3));
+            assertTrue(contains(neighbors, 4, 5));
+        }
+
+        @Test
+        void diagonals_areNotNeighbors() {
+            List<Position> neighbors = board.getNeighbors(new Position(4, 4));
+
+            assertFalse(contains(neighbors, 3, 3));
+            assertFalse(contains(neighbors, 3, 5));
+            assertFalse(contains(neighbors, 5, 3));
+            assertFalse(contains(neighbors, 5, 5));
+        }
+
+        @Test
+        void position_isNotItsOwnNeighbor() {
+            List<Position> neighbors = board.getNeighbors(new Position(4, 4));
+
+            assertFalse(contains(neighbors, 4, 4));
+        }
+
+        @Test
+        void topLeftCorner_hasTwoNeighbors() {
+            List<Position> neighbors = board.getNeighbors(new Position(0, 0));
+
+            assertEquals(2, neighbors.size());
+            assertTrue(contains(neighbors, 1, 0));
+            assertTrue(contains(neighbors, 0, 1));
+        }
+
+        @Test
+        void bottomRightCorner_hasTwoNeighbors() {
+            List<Position> neighbors = board.getNeighbors(new Position(SIZE - 1, SIZE - 1));
+
+            assertEquals(2, neighbors.size());
+            assertTrue(contains(neighbors, SIZE - 2, SIZE - 1));
+            assertTrue(contains(neighbors, SIZE - 1, SIZE - 2));
+        }
+
+        @Test
+        void edge_hasThreeNeighbors() {
+            List<Position> neighbors = board.getNeighbors(new Position(0, 4));
+
+            assertEquals(3, neighbors.size());
+            assertTrue(contains(neighbors, 1, 4));
+            assertTrue(contains(neighbors, 0, 3));
+            assertTrue(contains(neighbors, 0, 5));
+        }
+
+        @Test
+        void allNeighbors_areInsideBoard() {
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    for (Position n : board.getNeighbors(new Position(x, y))) {
+                        assertTrue(board.isInside(n));
+                    }
+                }
+            }
+        }
+
+        @Test
+        void occupiedPositions_areStillNeighbors() {
+            Board result = board.place(new Position(3, 4), Color.Black)
+                    .place(new Position(5, 4), Color.White);
+
+            List<Position> neighbors = result.getNeighbors(new Position(4, 4));
+
+            assertEquals(4, neighbors.size());
+            assertTrue(contains(neighbors, 3, 4));
+            assertTrue(contains(neighbors, 5, 4));
+        }
+
+        @Test
+        void boardOfSizeOne_hasNoNeighbors() {
+            Board tiny = new Board(1, scoring);
+
+            assertTrue(tiny.getNeighbors(new Position(0, 0)).isEmpty());
+        }
+
+        @Test
+        void nullPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getNeighbors(null));
+        }
+
+        @Test
+        void positionOutside_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(-1, 0)));
+            assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
         }
     }
 }
