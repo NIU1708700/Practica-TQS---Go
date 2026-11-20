@@ -89,7 +89,14 @@ public class Board {
     }
 
     public Board copy() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        Board result = new Board(size, scoring);
+        for (int i = 0; i < size; i++) {
+            result.intersections[i] = intersections[i].clone();
+        }
+        result.captures.putAll(captures);
+
+        assert result.invariant();
+        return result;
     }
 
     public boolean isEqual(Object object) {
