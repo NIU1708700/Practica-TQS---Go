@@ -4,7 +4,6 @@ title Joc del Go - Model (MVC)
 package "com.go.model" {
 
   class Game {
-    - boardHistory : List<Integer>
     - consecutivePasses : int
     - gameOver : boolean
     + Game(rules : Rules, board : Board)
@@ -14,16 +13,17 @@ package "com.go.model" {
     + getBoard() : Board
     + getTurn() : Color
     + getWinner() : Color
-    + getCaptures() : Map<Color, Integer>
     + isGameOver() : boolean
     + getScore() : Map<Color, Double>
-    + getBoardHistory() : List<Integer>
     ~ getRules() : Rules
     ~ getConsecutivePasses() : int
+    - invariant() : void
   }
 
   class Rules {
-    + apply(actualBoard : Board, pos : Position, color : Color, boardHistory : List<Integer>) : Board
+    - boardHistory : List<String>
+    + Rules(board : Board)
+    + apply(pos : Position, color : Color) : void
   }
 
   class IlegalMoveException {
@@ -41,9 +41,9 @@ package "com.go.model" {
     + calculate(board : Board) : Map<Color, Double>
   }
 
-  class JapaneseScoring {
+  abstract class JapaneseScoring {
     + JapaneseScoring(komi : double)
-    + calculate(board : Board) : Map<Color, Double>
+    + {abstract} calculate(board : Board) : Map<Color, Double>
   }
 
   class Board {
@@ -52,25 +52,41 @@ package "com.go.model" {
     ~ Board(size : int, scoring : Scoring)
     + getSize() : int
     + get(position : Position) : Optional<Color>
-    + place(position : Position, color : Color) : void
-    + remove(position : Position) : void
+    + place(position : Position, color : Color) : Board
+    + remove(position : Position) : Board
     + isInside(position : Position) : boolean
     + getNeighbors(position : Position) : List<Position>
     + getGroupAt(position : Position) : Group
     + count(color : Color) : int
+    + updateCaptures(amount : int, color : Color) : Board
+    + getCaptures(color : Color) : int
     + copy() : Board
     + isEqual(object : Object) : boolean
-    + getHashCode() : int
+    + getHashCode() : String
     + calculateScore() : Map<Color, Double>
+    - invariant() : boolean
   }
 
   class Group {
+    + Group(color : Color, stones : Set<Position>, liberties : Set<Position>)
+    + contains(position : Position) : boolean
+    + getColor() : Color
+    + getStones() : Set<Position>
+    + getLiberties() : Set<Position>
+    + size() : int
+    + getLibertyCount() : int
+    + isCaptured() : boolean
+    - invariants() : boolean
   }
 
   class Position {
-    ~ x : int
-    ~ y : int
+    - x : int
+    - y : int
     + Position(x : int, y : int)
+    + getRow() : int
+    + getCol() : int
+    + equals(obj : Object) : boolean
+    + hashCode() : int
   }
 
   enum Color {
@@ -90,7 +106,7 @@ Game --> "1" Board : board
 Game --> "1" Color : turn
 Game --> "0..1" Color : winner
 
-Rules ..> Board : usa
+Rules --> "1" Board : board
 Rules ..> Position
 Rules ..> Color
 Rules ..> IlegalMoveException : lanza
@@ -103,5 +119,8 @@ Board --> "*" Color : intersections
 Board ..> Position
 Board ..> Group : crea
 
-@enduml
+Group --> "1" Color : color
+Group --> "1..*" Position : stones
+Group --> "*" Position : liberties
 
+@enduml
