@@ -110,7 +110,15 @@ public class Board {
     }
 
     public int count(Color color) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert color != null;
+
+        int count = 0;
+        for (Color[] row : intersections) {
+            for (Color stone : row) {
+                if (stone == color) count++;
+            }
+        }
+        return count;
     }
 
     public Board updateCaptures(int amount, Color color) {
