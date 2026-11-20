@@ -14,6 +14,7 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -1010,6 +1011,48 @@ public class BoardTest
             Board second = board.place(new Position(3, 3), Color.Black);
 
             assertEquals(first.getHashCode(), second.getHashCode());
+        }
+    }
+
+    @Nested
+    @DisplayName("getHashCode()")
+    class GetHashCode {
+
+        @Test
+        void isSha256HexString() {
+            String hash = board.getHashCode();
+
+            assertEquals(64, hash.length());
+            assertTrue(hash.matches("[0-9a-f]+"));
+        }
+
+        @Test
+        void isDeterministic() {
+            Board result = board.place(new Position(3, 3), Color.Black);
+
+            assertEquals(result.getHashCode(), result.getHashCode());
+        }
+
+        @Test
+        void changesWhenStonesChange() {
+            Board black = board.place(new Position(3, 3), Color.Black);
+            Board white = board.place(new Position(3, 3), Color.White);
+
+            assertNotEquals(board.getHashCode(), black.getHashCode());
+            assertNotEquals(black.getHashCode(), white.getHashCode());
+        }
+
+        @Test
+        void dependsOnSize() {
+            assertNotEquals(board.getHashCode(), new Board(5, scoring).getHashCode());
+        }
+
+        @Test
+        void ignoresCaptures() {
+            Board withCaptures = board.updateCaptures(3, Color.Black);
+
+            assertEquals(board.getHashCode(), withCaptures.getHashCode());
+            assertTrue(board.isEqual(withCaptures));
         }
     }
 }
