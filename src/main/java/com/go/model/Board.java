@@ -45,7 +45,7 @@ public class Board {
         return Optional.ofNullable(intersections[position.x][position.y]);
     }
 
-    public void place(Position position, Color color) {
+    public Board place(Position position, Color color) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
