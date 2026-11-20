@@ -11,6 +11,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -287,6 +288,64 @@ public class BoardTest
             Board copy = original.copy().copy();
 
             assertEquals(Optional.of(Color.White), copy.get(pos));
+        }
+    }
+
+    @Nested
+    @DisplayName("isInside(Position)")
+    class IsInside {
+
+        @Test
+        void everyPositionOnBoard_isInside() {
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    assertTrue(board.isInside(new Position(x, y)));
+                }
+            }
+        }
+
+        @Test
+        void corners_areInside() {
+            assertTrue(board.isInside(new Position(0, 0)));
+            assertTrue(board.isInside(new Position(0, SIZE - 1)));
+            assertTrue(board.isInside(new Position(SIZE - 1, 0)));
+            assertTrue(board.isInside(new Position(SIZE - 1, SIZE - 1)));
+        }
+
+        @Test
+        void negativeCoordinates_areOutside() {
+            assertFalse(board.isInside(new Position(-1, 0)));
+            assertFalse(board.isInside(new Position(0, -1)));
+            assertFalse(board.isInside(new Position(-1, -1)));
+        }
+
+        @Test
+        void coordinatesEqualToSize_areOutside() {
+            assertFalse(board.isInside(new Position(SIZE, 0)));
+            assertFalse(board.isInside(new Position(0, SIZE)));
+            assertFalse(board.isInside(new Position(SIZE, SIZE)));
+        }
+
+        @Test
+        void oneCoordinateOutside_isOutside() {
+            assertFalse(board.isInside(new Position(SIZE - 1, SIZE)));
+            assertFalse(board.isInside(new Position(SIZE, SIZE - 1)));
+            assertFalse(board.isInside(new Position(-1, SIZE - 1)));
+            assertFalse(board.isInside(new Position(SIZE - 1, -1)));
+        }
+
+        @Test
+        void dependsOnBoardSize() {
+            Board small = new Board(5, scoring);
+            Position pos = new Position(6, 6);
+
+            assertTrue(board.isInside(pos));
+            assertFalse(small.isInside(pos));
+        }
+
+        @Test
+        void nullPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.isInside(null));
         }
     }
 }
