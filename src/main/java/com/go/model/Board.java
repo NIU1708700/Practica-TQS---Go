@@ -11,7 +11,7 @@ import java.util.Optional;
 public class Board {
     private Scoring scoring;
     private int size;
-    private Color[][] intersections; // [y][x]: row y, column x
+    private Color[][] intersections; // [row][col]
 
     private Map<Color, Integer> captures;
 
@@ -52,7 +52,7 @@ public class Board {
         assert position != null;
         assert isInside(position);
 
-        return Optional.ofNullable(intersections[position.y][position.x]);
+        return Optional.ofNullable(intersections[position.getRow()][position.getCol()]);
     }
 
     public Board place(Position position, Color color) {
@@ -61,7 +61,7 @@ public class Board {
         assert isInside(position);
 
         Board result = copy();
-        result.intersections[position.y][position.x] = color;
+        result.intersections[position.getRow()][position.getCol()] = color;
 
         assert result.invariant();
         return result;
@@ -72,7 +72,7 @@ public class Board {
         assert isInside(position);
 
         Board result = copy();
-        result.intersections[position.y][position.x] = null;
+        result.intersections[position.getRow()][position.getCol()] = null;
 
         assert result.invariant();
         return result;
@@ -81,25 +81,25 @@ public class Board {
     public boolean isInside(Position position) {
         assert position != null;
 
-        return position.x >= 0 && position.x < size
-                && position.y >= 0 && position.y < size;
+        // Position guarantees non-negative coordinates
+        return position.getRow() < size && position.getCol() < size;
     }
 
     public List<Position> getNeighbors(Position position) {
         assert position != null;
         assert isInside(position);
 
-        Position[] candidates = {
-                new Position(position.x, position.y - 1),
-                new Position(position.x, position.y + 1),
-                new Position(position.x - 1, position.y),
-                new Position(position.x + 1, position.y)
-        };
+        int row = position.getRow();
+        int col = position.getCol();
+        int[][] offsets = {{-1, 0}, {1, 0}, {0, -1}, {0, 1}};
 
         List<Position> neighbors = new ArrayList<>();
-        for (Position candidate : candidates) {
-            if (isInside(candidate)) {
-                neighbors.add(candidate);
+        for (int[] offset : offsets) {
+            int r = row + offset[0];
+            int c = col + offset[1];
+            // Check bounds before building: Position rejects negative coordinates
+            if (r >= 0 && r < size && c >= 0 && c < size) {
+                neighbors.add(new Position(r, c));
             }
         }
         return neighbors;

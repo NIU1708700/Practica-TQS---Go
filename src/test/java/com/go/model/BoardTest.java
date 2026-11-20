@@ -87,13 +87,6 @@ public class BoardTest
         }
 
         @Test
-        void negativeCoordinates_throwAssertionError() {
-            assertThrows(AssertionError.class, () -> board.get(new Position(-1, 0)));
-            assertThrows(AssertionError.class, () -> board.get(new Position(0, -1)));
-            assertThrows(AssertionError.class, () -> board.get(new Position(-1, -1)));
-        }
-
-        @Test
         void coordinatesEqualToSize_throwAssertionError() {
             assertThrows(AssertionError.class, () -> board.get(new Position(SIZE, 0)));
             assertThrows(AssertionError.class, () -> board.get(new Position(0, SIZE)));
@@ -146,7 +139,7 @@ public class BoardTest
 
             for (int x = 0; x < SIZE; x++) {
                 for (int y = 0; y < SIZE; y++) {
-                    if (x == pos.x && y == pos.y) continue;
+                    if (pos.equals(new Position(x, y))) continue;
                     assertTrue(result.get(new Position(x, y)).isEmpty());
                 }
             }
@@ -204,13 +197,6 @@ public class BoardTest
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.place(new Position(3, 3), null));
-        }
-
-        @Test
-        void negativeCoordinates_throwAssertionError() {
-            assertThrows(AssertionError.class, () -> board.place(new Position(-1, 0), Color.Black));
-            assertThrows(AssertionError.class, () -> board.place(new Position(0, -1), Color.Black));
-            assertThrows(AssertionError.class, () -> board.place(new Position(-1, -1), Color.Black));
         }
 
         @Test
@@ -314,13 +300,6 @@ public class BoardTest
         }
 
         @Test
-        void negativeCoordinates_areOutside() {
-            assertFalse(board.isInside(new Position(-1, 0)));
-            assertFalse(board.isInside(new Position(0, -1)));
-            assertFalse(board.isInside(new Position(-1, -1)));
-        }
-
-        @Test
         void coordinatesEqualToSize_areOutside() {
             assertFalse(board.isInside(new Position(SIZE, 0)));
             assertFalse(board.isInside(new Position(0, SIZE)));
@@ -331,8 +310,8 @@ public class BoardTest
         void oneCoordinateOutside_isOutside() {
             assertFalse(board.isInside(new Position(SIZE - 1, SIZE)));
             assertFalse(board.isInside(new Position(SIZE, SIZE - 1)));
-            assertFalse(board.isInside(new Position(-1, SIZE - 1)));
-            assertFalse(board.isInside(new Position(SIZE - 1, -1)));
+            assertFalse(board.isInside(new Position(SIZE, 0)));
+            assertFalse(board.isInside(new Position(0, SIZE)));
         }
 
         @Test
@@ -473,13 +452,6 @@ public class BoardTest
         }
 
         @Test
-        void negativeCoordinates_throwAssertionError() {
-            assertThrows(AssertionError.class, () -> board.remove(new Position(-1, 0)));
-            assertThrows(AssertionError.class, () -> board.remove(new Position(0, -1)));
-            assertThrows(AssertionError.class, () -> board.remove(new Position(-1, -1)));
-        }
-
-        @Test
         void coordinatesEqualToSize_throwAssertionError() {
             assertThrows(AssertionError.class, () -> board.remove(new Position(SIZE, 0)));
             assertThrows(AssertionError.class, () -> board.remove(new Position(0, SIZE)));
@@ -583,40 +555,32 @@ public class BoardTest
     @DisplayName("getNeighbors(Position)")
     class GetNeighbors {
 
-        // Position has no equals(), so compare by coordinates
-        private boolean contains(List<Position> positions, int x, int y) {
-            for (Position p : positions) {
-                if (p.x == x && p.y == y) return true;
-            }
-            return false;
-        }
-
         @Test
         void center_hasFourOrthogonalNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
 
             assertEquals(4, neighbors.size());
-            assertTrue(contains(neighbors, 3, 4));
-            assertTrue(contains(neighbors, 5, 4));
-            assertTrue(contains(neighbors, 4, 3));
-            assertTrue(contains(neighbors, 4, 5));
+            assertTrue(neighbors.contains(new Position(3, 4)));
+            assertTrue(neighbors.contains(new Position(5, 4)));
+            assertTrue(neighbors.contains(new Position(4, 3)));
+            assertTrue(neighbors.contains(new Position(4, 5)));
         }
 
         @Test
         void diagonals_areNotNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
 
-            assertFalse(contains(neighbors, 3, 3));
-            assertFalse(contains(neighbors, 3, 5));
-            assertFalse(contains(neighbors, 5, 3));
-            assertFalse(contains(neighbors, 5, 5));
+            assertFalse(neighbors.contains(new Position(3, 3)));
+            assertFalse(neighbors.contains(new Position(3, 5)));
+            assertFalse(neighbors.contains(new Position(5, 3)));
+            assertFalse(neighbors.contains(new Position(5, 5)));
         }
 
         @Test
         void position_isNotItsOwnNeighbor() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
 
-            assertFalse(contains(neighbors, 4, 4));
+            assertFalse(neighbors.contains(new Position(4, 4)));
         }
 
         @Test
@@ -624,8 +588,8 @@ public class BoardTest
             List<Position> neighbors = board.getNeighbors(new Position(0, 0));
 
             assertEquals(2, neighbors.size());
-            assertTrue(contains(neighbors, 1, 0));
-            assertTrue(contains(neighbors, 0, 1));
+            assertTrue(neighbors.contains(new Position(1, 0)));
+            assertTrue(neighbors.contains(new Position(0, 1)));
         }
 
         @Test
@@ -633,8 +597,8 @@ public class BoardTest
             List<Position> neighbors = board.getNeighbors(new Position(SIZE - 1, SIZE - 1));
 
             assertEquals(2, neighbors.size());
-            assertTrue(contains(neighbors, SIZE - 2, SIZE - 1));
-            assertTrue(contains(neighbors, SIZE - 1, SIZE - 2));
+            assertTrue(neighbors.contains(new Position(SIZE - 2, SIZE - 1)));
+            assertTrue(neighbors.contains(new Position(SIZE - 1, SIZE - 2)));
         }
 
         @Test
@@ -642,9 +606,9 @@ public class BoardTest
             List<Position> neighbors = board.getNeighbors(new Position(0, 4));
 
             assertEquals(3, neighbors.size());
-            assertTrue(contains(neighbors, 1, 4));
-            assertTrue(contains(neighbors, 0, 3));
-            assertTrue(contains(neighbors, 0, 5));
+            assertTrue(neighbors.contains(new Position(1, 4)));
+            assertTrue(neighbors.contains(new Position(0, 3)));
+            assertTrue(neighbors.contains(new Position(0, 5)));
         }
 
         @Test
@@ -666,8 +630,8 @@ public class BoardTest
             List<Position> neighbors = result.getNeighbors(new Position(4, 4));
 
             assertEquals(4, neighbors.size());
-            assertTrue(contains(neighbors, 3, 4));
-            assertTrue(contains(neighbors, 5, 4));
+            assertTrue(neighbors.contains(new Position(3, 4)));
+            assertTrue(neighbors.contains(new Position(5, 4)));
         }
 
         @Test
@@ -684,8 +648,8 @@ public class BoardTest
 
         @Test
         void positionOutside_throwsAssertionError() {
-            assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(-1, 0)));
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
+            assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(0, SIZE)));
         }
     }
 
