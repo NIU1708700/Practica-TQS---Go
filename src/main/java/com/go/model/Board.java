@@ -49,8 +49,7 @@ public class Board {
 
     public Optional<Color> get(Position position) {
         assert position != null;
-        assert position.x >= 0 && position.x < size;
-        assert position.y >= 0 && position.y < size;
+        assert isInside(position);
 
         return Optional.ofNullable(intersections[position.y][position.x]);
     }
@@ -58,8 +57,7 @@ public class Board {
     public Board place(Position position, Color color) {
         assert position != null;
         assert color != null;
-        assert position.x >= 0 && position.x < size;
-        assert position.y >= 0 && position.y < size;
+        assert isInside(position);
 
         Board result = copy();
         result.intersections[position.y][position.x] = color;
