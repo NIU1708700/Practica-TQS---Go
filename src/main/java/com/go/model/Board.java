@@ -1,10 +1,14 @@
 package com.go.model;
 
+import java.nio.ByteBuffer;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -178,11 +182,32 @@ public class Board {
     }
 
     public boolean isEqual(Object object) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        if (this == object) return true;
+        if (!(object instanceof Board other)) return false;
+
+        return getHashCode().equals(other.getHashCode());
     }
 
-    public int getHashCode() {
-        throw new UnsupportedOperationException("Not implemented yet");
+    // SHA-256 of the board position (size + every intersection), as a hex string.
+    // Captures are left out: for ko only the stones matter.
+    public String getHashCode() {
+        byte[] bytes = new byte[Integer.BYTES + size * size];
+        ByteBuffer.wrap(bytes).putInt(size);
+
+        int i = Integer.BYTES;
+        for (Color[] row : intersections) {
+            for (Color stone : row) {
+                bytes[i++] = (byte) (stone == null ? 0 : stone.ordinal() + 1);
+            }
+        }
+
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(bytes);
+            return HexFormat.of().formatHex(digest);
+        } catch (NoSuchAlgorithmException e) {
+            // Every JVM is required to support SHA-256
+            throw new IllegalStateException(e);
+        }
     }
 
     public Map<Color, Double> calculateScore() {

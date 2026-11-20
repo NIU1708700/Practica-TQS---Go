@@ -3,7 +3,7 @@ package com.go.model;
 import java.util.List;
 
 public class Rules {
-    private List<Integer> boardHistory;
+    private List<String> boardHistory;
     private final Board board;
 
     public Rules(Board board) {
