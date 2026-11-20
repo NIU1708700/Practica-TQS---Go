@@ -1,10 +1,14 @@
 package com.go.model;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 
 
@@ -106,7 +110,31 @@ public class Board {
     }
 
     public Group getGroupAt(Position position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+        assert isInside(position);
+        assert get(position).isPresent();
+
+        Color color = get(position).get();
+        Set<Position> stones = new HashSet<>();
+        Set<Position> liberties = new HashSet<>();
+        Deque<Position> pending = new ArrayDeque<>();
+
+        // BFS over same-colored stones, collecting empty neighbors as liberties
+        stones.add(position);
+        pending.add(position);
+        while (!pending.isEmpty()) {
+            Position current = pending.poll();
+            for (Position neighbor : getNeighbors(current)) {
+                Optional<Color> stone = get(neighbor);
+                if (stone.isEmpty()) {
+                    liberties.add(neighbor);
+                } else if (stone.get() == color && stones.add(neighbor)) {
+                    pending.add(neighbor);
+                }
+            }
+        }
+
+        return new Group(color, stones, liberties);
     }
 
     public int count(Color color) {
