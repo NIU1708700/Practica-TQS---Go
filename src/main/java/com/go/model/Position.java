@@ -2,6 +2,7 @@ package com.go.model;
 
 import java.util.Objects;
 
+// x = column (horizontal), y = row (vertical)
 public class Position {
     private final int x;
     private final int y;
@@ -26,11 +27,11 @@ public class Position {
     }
 
     public int getRow() {
-        return x;
+        return y;
     }
 
     public int getCol() {
-        return y;
+        return x;
     }
 
 

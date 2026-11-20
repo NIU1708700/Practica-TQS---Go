@@ -107,7 +107,7 @@ public class Board {
             int c = col + offset[1];
             // Check bounds before building: Position rejects negative coordinates
             if (r >= 0 && r < size && c >= 0 && c < size) {
-                neighbors.add(new Position(r, c));
+                neighbors.add(new Position(c, r));
             }
         }
         return neighbors;

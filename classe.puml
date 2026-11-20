@@ -80,8 +80,8 @@ package "com.go.model" {
   }
 
   class Position {
-    - x : int
-    - y : int
+    - x : int {columna}
+    - y : int {fila}
     + Position(x : int, y : int)
     + getRow() : int
     + getCol() : int

@@ -19,6 +19,13 @@ public class PositionTest {
         assertEquals(3, position.getCol());
     }
 
+    @Test
+    void xIsColumn_yIsRow() {
+        position = new Position(2, 5);
+        assertEquals(2, position.getCol());
+        assertEquals(5, position.getRow());
+    }
+
     @Test 
     void negativeCoordinatesThrowAssertionError() {
         AssertionError thrown = assertThrows(AssertionError.class, () -> {
