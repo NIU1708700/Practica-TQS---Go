@@ -1,6 +1,5 @@
 package com.go.model;
-import static org.junit.jupiter.api.Assertions.*;
-
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
 public class ColorTest {
@@ -10,4 +9,5 @@ public class ColorTest {
         assertEquals(Color.Black, Color.White.opposite());
         assertEquals(Color.White, Color.Black.opposite());
     }
+    
 }
