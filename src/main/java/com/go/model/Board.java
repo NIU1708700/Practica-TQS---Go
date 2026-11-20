@@ -1,5 +1,6 @@
 package com.go.model;
 
+import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -85,7 +86,23 @@ public class Board {
     }
 
     public List<Position> getNeighbors(Position position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+        assert isInside(position);
+
+        Position[] candidates = {
+                new Position(position.x, position.y - 1),
+                new Position(position.x, position.y + 1),
+                new Position(position.x - 1, position.y),
+                new Position(position.x + 1, position.y)
+        };
+
+        List<Position> neighbors = new ArrayList<>();
+        for (Position candidate : candidates) {
+            if (isInside(candidate)) {
+                neighbors.add(candidate);
+            }
+        }
+        return neighbors;
     }
 
     public Group getGroupAt(Position position) {
