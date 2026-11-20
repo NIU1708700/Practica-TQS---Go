@@ -26,7 +26,11 @@ public class Board {
     }
 
     public Optional<Color> get(Position position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+        assert position.x >= 0 && position.x < size;
+        assert position.y >= 0 && position.y < size;
+
+        return Optional.ofNullable(intersections[position.x][position.y]);
     }
 
     public void place(Position position, Color color) {
