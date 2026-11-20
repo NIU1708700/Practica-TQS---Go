@@ -485,4 +485,96 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.remove(new Position(SIZE, SIZE)));
         }
     }
+
+    @Nested
+    @DisplayName("getCaptures(Color)")
+    class GetCaptures {
+
+        @Test
+        void newBoard_hasNoCaptures() {
+            assertEquals(0, board.getCaptures(Color.Black));
+            assertEquals(0, board.getCaptures(Color.White));
+        }
+
+        @Test
+        void afterUpdate_returnsEachColorCount() {
+            Board result = board.updateCaptures(4, Color.Black).updateCaptures(7, Color.White);
+
+            assertEquals(4, result.getCaptures(Color.Black));
+            assertEquals(7, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void nullColor_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getCaptures(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("updateCaptures(int, Color)")
+    class UpdateCaptures {
+
+        @Test
+        void returnsNewBoard() {
+            Board result = board.updateCaptures(1, Color.Black);
+
+            assertNotNull(result);
+            assertNotSame(board, result);
+        }
+
+        @Test
+        void addsAmountToColor() {
+            Board result = board.updateCaptures(3, Color.Black);
+
+            assertEquals(3, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void consecutiveUpdates_accumulate() {
+            Board result = board.updateCaptures(2, Color.White).updateCaptures(3, Color.White);
+
+            assertEquals(5, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void otherColor_isNotAffected() {
+            Board result = board.updateCaptures(3, Color.Black);
+
+            assertEquals(0, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void originalBoard_isNotModified() {
+            board.updateCaptures(3, Color.Black);
+
+            assertEquals(0, board.getCaptures(Color.Black));
+        }
+
+        @Test
+        void stones_areKept() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.Black);
+
+            Board result = original.updateCaptures(2, Color.Black);
+
+            assertEquals(Optional.of(Color.Black), result.get(pos));
+        }
+
+        @Test
+        void zeroAmount_leavesCapturesUnchanged() {
+            Board result = board.updateCaptures(2, Color.Black).updateCaptures(0, Color.Black);
+
+            assertEquals(2, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void negativeAmount_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.updateCaptures(-1, Color.Black));
+        }
+
+        @Test
+        void nullColor_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.updateCaptures(1, null));
+        }
+    }
 }
