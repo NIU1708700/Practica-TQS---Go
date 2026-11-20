@@ -8,6 +8,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 
@@ -19,6 +20,11 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoMoreInteractions;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class BoardTest
@@ -1053,6 +1059,43 @@ public class BoardTest
 
             assertEquals(board.getHashCode(), withCaptures.getHashCode());
             assertTrue(board.isEqual(withCaptures));
+        }
+    }
+
+    @Nested
+    @DisplayName("calculateScore()")
+    class CalculateScore {
+
+        @Test
+        void delegatesToScoring() {
+            Map<Color, Double> expected = Map.of(Color.Black, 10.0, Color.White, 7.5);
+            when(scoring.calculate(board)).thenReturn(expected);
+
+            Map<Color, Double> result = board.calculateScore();
+
+            assertEquals(expected, result);
+            verify(scoring).calculate(board);
+        }
+
+        @Test
+        void callsScoringOnlyOnce() {
+            when(scoring.calculate(board)).thenReturn(Map.of(Color.Black, 0.0, Color.White, 7.5));
+
+            board.calculateScore();
+
+            verify(scoring, times(1)).calculate(board);
+            verifyNoMoreInteractions(scoring);
+        }
+
+        @Test
+        void passesCurrentBoard_notAPreviousOne() {
+            Board current = board.place(new Position(3, 3), Color.Black);
+            when(scoring.calculate(current)).thenReturn(Map.of(Color.Black, 1.0, Color.White, 7.5));
+
+            current.calculateScore();
+
+            verify(scoring).calculate(current);
+            verify(scoring, never()).calculate(board);
         }
     }
 }
