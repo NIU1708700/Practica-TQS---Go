@@ -899,4 +899,117 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.getGroupAt(new Position(SIZE, 0)));
         }
     }
+
+    @Nested
+    @DisplayName("isEqual(Object)")
+    class IsEqual {
+
+        @Test
+        void sameInstance_isEqual() {
+            assertTrue(board.isEqual(board));
+        }
+
+        @Test
+        void twoEmptyBoardsOfSameSize_areEqual() {
+            Board other = new Board(SIZE, scoring);
+
+            assertTrue(board.isEqual(other));
+        }
+
+        @Test
+        void copy_isEqual() {
+            Board original = board.place(new Position(3, 3), Color.Black)
+                    .place(new Position(5, 5), Color.White);
+
+            assertTrue(original.isEqual(original.copy()));
+        }
+
+        @Test
+        void sameStonesPlacedInDifferentOrder_areEqual() {
+            Position a = new Position(3, 3);
+            Position b = new Position(5, 5);
+
+            Board first = board.place(a, Color.Black).place(b, Color.White);
+            Board second = board.place(b, Color.White).place(a, Color.Black);
+
+            assertTrue(first.isEqual(second));
+        }
+
+        @Test
+        void placeThenRemove_isEqualToEmptyBoard() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.Black).remove(pos);
+
+            assertTrue(result.isEqual(board));
+        }
+
+        @Test
+        void extraStone_isNotEqual() {
+            Board other = board.place(new Position(3, 3), Color.Black);
+
+            assertFalse(board.isEqual(other));
+        }
+
+        @Test
+        void sameStoneAtDifferentPosition_isNotEqual() {
+            Board first = board.place(new Position(3, 3), Color.Black);
+            Board second = board.place(new Position(3, 4), Color.Black);
+
+            assertFalse(first.isEqual(second));
+        }
+
+        @Test
+        void differentColorAtSamePosition_isNotEqual() {
+            Position pos = new Position(3, 3);
+            Board black = board.place(pos, Color.Black);
+            Board white = board.place(pos, Color.White);
+
+            assertFalse(black.isEqual(white));
+        }
+
+        @Test
+        void transposedBoard_isNotEqual() {
+            Board first = board.place(new Position(1, 2), Color.Black);
+            Board second = board.place(new Position(2, 1), Color.Black);
+
+            assertFalse(first.isEqual(second));
+        }
+
+        @Test
+        void differentSize_isNotEqual() {
+            Board small = new Board(5, scoring);
+
+            assertFalse(board.isEqual(small));
+        }
+
+        @Test
+        void isSymmetric() {
+            Board other = board.place(new Position(3, 3), Color.Black);
+            Board same = board.place(new Position(3, 3), Color.Black);
+
+            assertTrue(other.isEqual(same));
+            assertTrue(same.isEqual(other));
+            assertFalse(board.isEqual(other));
+            assertFalse(other.isEqual(board));
+        }
+
+        @Test
+        void null_isNotEqual() {
+            assertFalse(board.isEqual(null));
+        }
+
+        @Test
+        void otherType_isNotEqual() {
+            assertFalse(board.isEqual("board"));
+        }
+
+        @Test
+        void equalBoards_haveSameHashCode() {
+            Board first = board.place(new Position(3, 3), Color.Black);
+            Board second = board.place(new Position(3, 3), Color.Black);
+
+            assertEquals(first.getHashCode(), second.getHashCode());
+        }
+    }
 }
