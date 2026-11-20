@@ -19,6 +19,18 @@ public class Board {
 
         this.size = size;
         this.scoring = scoring;
+        this.intersections = new Color[size][size];
+
+        assert invariant();
+    }
+
+    private boolean invariant() {
+        if (size <= 0 || scoring == null || intersections == null) return false;
+        if (intersections.length != size) return false;
+        for (Color[] row : intersections) {
+            if (row == null || row.length != size) return false;
+        }
+        return true;
     }
 
     public int getSize() {
