@@ -218,4 +218,75 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, SIZE), Color.Black));
         }
     }
+
+    @Nested
+    @DisplayName("copy()")
+    class Copy {
+
+        @Test
+        void returnsNewInstance() {
+            Board copy = board.copy();
+
+            assertNotNull(copy);
+            assertNotSame(board, copy);
+        }
+
+        @Test
+        void keepsSize() {
+            Board small = new Board(5, scoring);
+
+            assertEquals(SIZE, board.copy().getSize());
+            assertEquals(5, small.copy().getSize());
+        }
+
+        @Test
+        void emptyBoard_copyIsEmpty() {
+            Board copy = board.copy();
+
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    assertTrue(copy.get(new Position(x, y)).isEmpty());
+                }
+            }
+        }
+
+        @Test
+        void copy_hasSameStones() {
+            Position black = new Position(2, 5);
+            Position white = new Position(6, 1);
+            Board original = board.place(black, Color.Black).place(white, Color.White);
+
+            Board copy = original.copy();
+
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    Position pos = new Position(x, y);
+                    assertEquals(original.get(pos), copy.get(pos));
+                }
+            }
+        }
+
+        @Test
+        void placingOnCopy_doesNotAffectOriginal() {
+            Position existing = new Position(3, 3);
+            Position added = new Position(4, 4);
+            Board original = board.place(existing, Color.Black);
+
+            Board copy = original.copy();
+            copy.place(added, Color.White);
+
+            assertEquals(Optional.of(Color.Black), original.get(existing));
+            assertTrue(original.get(added).isEmpty());
+        }
+
+        @Test
+        void copyOfCopy_hasSameStones() {
+            Position pos = new Position(0, 8);
+            Board original = board.place(pos, Color.White);
+
+            Board copy = original.copy().copy();
+
+            assertEquals(Optional.of(Color.White), copy.get(pos));
+        }
+    }
 }
