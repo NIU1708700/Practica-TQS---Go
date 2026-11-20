@@ -67,7 +67,14 @@ public class Board {
     }
 
     public Board remove(Position position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+        assert isInside(position);
+
+        Board result = copy();
+        result.intersections[position.y][position.x] = null;
+
+        assert result.invariant();
+        return result;
     }
 
     public boolean isInside(Position position) {
