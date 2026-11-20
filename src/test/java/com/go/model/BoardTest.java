@@ -688,4 +688,74 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
         }
     }
+
+    @Nested
+    @DisplayName("count(Color)")
+    class Count {
+
+        @Test
+        void newBoard_hasNoStones() {
+            assertEquals(0, board.count(Color.Black));
+            assertEquals(0, board.count(Color.White));
+        }
+
+        @Test
+        void countsEachColorSeparately() {
+            Board result = board.place(new Position(0, 0), Color.Black)
+                    .place(new Position(1, 0), Color.Black)
+                    .place(new Position(2, 0), Color.Black)
+                    .place(new Position(5, 5), Color.White);
+
+            assertEquals(3, result.count(Color.Black));
+            assertEquals(1, result.count(Color.White));
+        }
+
+        @Test
+        void remove_decreasesCount() {
+            Position pos = new Position(1, 0);
+            Board original = board.place(new Position(0, 0), Color.Black)
+                    .place(pos, Color.Black);
+
+            Board result = original.remove(pos);
+
+            assertEquals(1, result.count(Color.Black));
+        }
+
+        @Test
+        void overwrittenStone_changesBothCounts() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.Black).place(pos, Color.White);
+
+            assertEquals(0, result.count(Color.Black));
+            assertEquals(1, result.count(Color.White));
+        }
+
+        @Test
+        void captures_areNotCounted() {
+            Board result = board.place(new Position(3, 3), Color.Black)
+                    .updateCaptures(5, Color.Black);
+
+            assertEquals(1, result.count(Color.Black));
+            assertEquals(0, result.count(Color.White));
+        }
+
+        @Test
+        void fullBoard_countsEveryPosition() {
+            Board result = board;
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    result = result.place(new Position(x, y), Color.White);
+                }
+            }
+
+            assertEquals(SIZE * SIZE, result.count(Color.White));
+            assertEquals(0, result.count(Color.Black));
+        }
+
+        @Test
+        void nullColor_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.count(null));
+        }
+    }
 }
