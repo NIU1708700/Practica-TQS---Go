@@ -11,6 +11,8 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -72,9 +74,9 @@ public class BoardTest
         void placedStone_returnsItsColor() {
             Position pos = new Position(3, 3);
 
-            board.place(pos, Color.Black);
+            Board result = board.place(pos, Color.Black);
 
-            assertEquals(Optional.of(Color.Black), board.get(pos));
+            assertEquals(Optional.of(Color.Black), result.get(pos));
         }
 
         @Test
@@ -94,6 +96,126 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.get(new Position(SIZE, 0)));
             assertThrows(AssertionError.class, () -> board.get(new Position(0, SIZE)));
             assertThrows(AssertionError.class, () -> board.get(new Position(SIZE, SIZE)));
+        }
+    }
+
+    @Nested
+    @DisplayName("place(Position, Color)")
+    class Place {
+
+        @Test
+        void returnsNewBoard() {
+            Board result = board.place(new Position(3, 3), Color.Black);
+
+            assertNotNull(result);
+            assertNotSame(board, result);
+        }
+
+        @Test
+        void newBoard_hasStoneAtPosition() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.White);
+
+            assertEquals(Optional.of(Color.White), result.get(pos));
+        }
+
+        @Test
+        void originalBoard_isNotModified() {
+            Position pos = new Position(3, 3);
+
+            board.place(pos, Color.Black);
+
+            assertTrue(board.get(pos).isEmpty());
+        }
+
+        @Test
+        void newBoard_keepsSize() {
+            Board result = board.place(new Position(3, 3), Color.Black);
+
+            assertEquals(SIZE, result.getSize());
+        }
+
+        @Test
+        void otherPositions_remainEmpty() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.Black);
+
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    if (x == pos.x && y == pos.y) continue;
+                    assertTrue(result.get(new Position(x, y)).isEmpty());
+                }
+            }
+        }
+
+        @Test
+        void previousStones_areKept() {
+            Position first = new Position(3, 3);
+            Position second = new Position(4, 4);
+
+            Board result = board.place(first, Color.Black).place(second, Color.White);
+
+            assertEquals(Optional.of(Color.Black), result.get(first));
+            assertEquals(Optional.of(Color.White), result.get(second));
+        }
+
+        @Test
+        void occupiedPosition_isOverwritten() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.Black).place(pos, Color.White);
+
+            assertEquals(Optional.of(Color.White), result.get(pos));
+        }
+
+        @Test
+        void surroundedStone_isNotCaptured() {
+            Position corner = new Position(0, 0);
+
+            Board result = board.place(corner, Color.Black)
+                    .place(new Position(0, 1), Color.White)
+                    .place(new Position(1, 0), Color.White);
+
+            assertEquals(Optional.of(Color.Black), result.get(corner));
+        }
+
+        @Test
+        void corners_canBePlaced() {
+            Position[] corners = {
+                    new Position(0, 0), new Position(0, SIZE - 1),
+                    new Position(SIZE - 1, 0), new Position(SIZE - 1, SIZE - 1)
+            };
+
+            for (Position corner : corners) {
+                Board result = board.place(corner, Color.Black);
+                assertEquals(Optional.of(Color.Black), result.get(corner));
+            }
+        }
+
+        @Test
+        void nullPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.place(null, Color.Black));
+        }
+
+        @Test
+        void nullColor_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.place(new Position(3, 3), null));
+        }
+
+        @Test
+        void negativeCoordinates_throwAssertionError() {
+            assertThrows(AssertionError.class, () -> board.place(new Position(-1, 0), Color.Black));
+            assertThrows(AssertionError.class, () -> board.place(new Position(0, -1), Color.Black));
+            assertThrows(AssertionError.class, () -> board.place(new Position(-1, -1), Color.Black));
+        }
+
+        @Test
+        void coordinatesEqualToSize_throwAssertionError() {
+            assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, 0), Color.Black));
+            assertThrows(AssertionError.class, () -> board.place(new Position(0, SIZE), Color.Black));
+            assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, SIZE), Color.Black));
         }
     }
 }
