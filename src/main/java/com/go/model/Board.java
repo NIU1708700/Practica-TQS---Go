@@ -56,7 +56,16 @@ public class Board {
     }
 
     public Board place(Position position, Color color) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+        assert color != null;
+        assert position.x >= 0 && position.x < size;
+        assert position.y >= 0 && position.y < size;
+
+        Board result = copy();
+        result.intersections[position.y][position.x] = color;
+
+        assert result.invariant();
+        return result;
     }
 
     public void remove(Position position) {
