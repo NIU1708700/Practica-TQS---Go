@@ -9,7 +9,7 @@ import java.util.Optional;
 public class Board {
     private Scoring scoring;
     private int size;
-    private Color[][] intersections;
+    private Color[][] intersections; // [y][x]: row y, column x
 
     private Map<Color, Integer> captures;
 
@@ -42,7 +42,7 @@ public class Board {
         assert position.x >= 0 && position.x < size;
         assert position.y >= 0 && position.y < size;
 
-        return Optional.ofNullable(intersections[position.x][position.y]);
+        return Optional.ofNullable(intersections[position.y][position.x]);
     }
 
     public Board place(Position position, Color color) {
