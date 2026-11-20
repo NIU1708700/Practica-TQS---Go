@@ -443,6 +443,30 @@ public class BoardTest
         }
 
         @Test
+        void removedStone_isNotCounted_asCapture() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.White);
+
+            Board result = original.remove(pos);
+
+            assertEquals(0, result.getCaptures(Color.Black));
+            assertEquals(0, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void existingCaptures_areUnchanged() {
+            Position pos = new Position(3, 3);
+            Board original = board.updateCaptures(2, Color.Black)
+                    .updateCaptures(1, Color.White)
+                    .place(pos, Color.White);
+
+            Board result = original.remove(pos);
+
+            assertEquals(2, result.getCaptures(Color.Black));
+            assertEquals(1, result.getCaptures(Color.White));
+        }
+
+        @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.remove(null));
         }
