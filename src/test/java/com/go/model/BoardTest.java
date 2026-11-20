@@ -9,6 +9,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -720,6 +721,182 @@ public class BoardTest
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.count(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("getGroupAt(Position)")
+    class GetGroupAt {
+
+        @Test
+        void singleStone_isGroupOfOne() {
+            Position pos = new Position(4, 4);
+            Board result = board.place(pos, Color.Black);
+
+            Group group = result.getGroupAt(pos);
+
+            assertEquals(Color.Black, group.getColor());
+            assertEquals(Set.of(pos), group.getStones());
+        }
+
+        @Test
+        void groupColor_matchesStone() {
+            Position pos = new Position(4, 4);
+            Board result = board.place(pos, Color.White);
+
+            assertEquals(Color.White, result.getGroupAt(pos).getColor());
+        }
+
+        @Test
+        void singleStoneInCenter_hasFourLiberties() {
+            Position pos = new Position(4, 4);
+            Board result = board.place(pos, Color.Black);
+
+            Group group = result.getGroupAt(pos);
+
+            assertEquals(Set.of(
+                    new Position(3, 4), new Position(5, 4),
+                    new Position(4, 3), new Position(4, 5)
+            ), group.getLiberties());
+        }
+
+        @Test
+        void singleStoneInCorner_hasTwoLiberties() {
+            Position corner = new Position(0, 0);
+            Board result = board.place(corner, Color.Black);
+
+            Group group = result.getGroupAt(corner);
+
+            assertEquals(Set.of(new Position(1, 0), new Position(0, 1)), group.getLiberties());
+        }
+
+        @Test
+        void connectedStones_formOneGroup() {
+            Board result = board.place(new Position(4, 3), Color.Black)
+                    .place(new Position(4, 4), Color.Black)
+                    .place(new Position(4, 5), Color.Black);
+
+            Group group = result.getGroupAt(new Position(4, 4));
+
+            assertEquals(Set.of(
+                    new Position(4, 3), new Position(4, 4), new Position(4, 5)
+            ), group.getStones());
+        }
+
+        @Test
+        void sameGroup_fromAnyOfItsStones() {
+            Board result = board.place(new Position(4, 3), Color.Black)
+                    .place(new Position(4, 4), Color.Black)
+                    .place(new Position(5, 4), Color.Black);
+
+            Set<Position> expected = result.getGroupAt(new Position(4, 3)).getStones();
+
+            assertEquals(expected, result.getGroupAt(new Position(4, 4)).getStones());
+            assertEquals(expected, result.getGroupAt(new Position(5, 4)).getStones());
+        }
+
+        @Test
+        void diagonalStones_areNotConnected() {
+            Board result = board.place(new Position(4, 4), Color.Black)
+                    .place(new Position(5, 5), Color.Black);
+
+            Group group = result.getGroupAt(new Position(4, 4));
+
+            assertEquals(Set.of(new Position(4, 4)), group.getStones());
+        }
+
+        @Test
+        void opponentStones_areNotInGroupNorLiberties() {
+            Position black = new Position(4, 4);
+            Position white = new Position(4, 5);
+            Board result = board.place(black, Color.Black).place(white, Color.White);
+
+            Group group = result.getGroupAt(black);
+
+            assertFalse(group.contains(white));
+            assertFalse(group.getLiberties().contains(white));
+            assertEquals(3, group.getLibertyCount());
+        }
+
+        @Test
+        void separateGroupsOfSameColor_areDistinct() {
+            Position left = new Position(4, 1);
+            Position right = new Position(4, 7);
+            Board result = board.place(left, Color.Black).place(right, Color.Black);
+
+            Group group = result.getGroupAt(left);
+
+            assertEquals(Set.of(left), group.getStones());
+            assertFalse(group.contains(right));
+        }
+
+        @Test
+        void sharedLiberty_isCountedOnce() {
+            // (0,0) touches both (1,0) and (0,1)
+            Board result = board.place(new Position(1, 0), Color.Black)
+                    .place(new Position(1, 1), Color.Black)
+                    .place(new Position(0, 1), Color.Black);
+
+            Group group = result.getGroupAt(new Position(1, 1));
+
+            assertEquals(Set.of(
+                    new Position(0, 0), new Position(2, 0), new Position(2, 1),
+                    new Position(1, 2), new Position(0, 2)
+            ), group.getLiberties());
+        }
+
+        @Test
+        void irregularShape_isFullyFound() {
+            // Snake: (2,2) -> (2,3) -> (3,3) -> (4,3) -> (4,4)
+            Board result = board.place(new Position(2, 2), Color.White)
+                    .place(new Position(2, 3), Color.White)
+                    .place(new Position(3, 3), Color.White)
+                    .place(new Position(4, 3), Color.White)
+                    .place(new Position(4, 4), Color.White);
+
+            Group group = result.getGroupAt(new Position(4, 4));
+
+            assertEquals(5, group.size());
+            assertTrue(group.contains(new Position(2, 2)));
+        }
+
+        @Test
+        void surroundedStone_hasNoLiberties() {
+            Position corner = new Position(0, 0);
+            Board result = board.place(corner, Color.Black)
+                    .place(new Position(1, 0), Color.White)
+                    .place(new Position(0, 1), Color.White);
+
+            Group group = result.getGroupAt(corner);
+
+            assertTrue(group.getLiberties().isEmpty());
+            assertTrue(group.isCaptured());
+        }
+
+        @Test
+        void board_isNotModified() {
+            Position pos = new Position(4, 4);
+            Board result = board.place(pos, Color.Black);
+
+            result.getGroupAt(pos);
+
+            assertEquals(Optional.of(Color.Black), result.get(pos));
+            assertEquals(1, result.count(Color.Black));
+        }
+
+        @Test
+        void emptyPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getGroupAt(new Position(4, 4)));
+        }
+
+        @Test
+        void nullPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getGroupAt(null));
+        }
+
+        @Test
+        void positionOutside_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.getGroupAt(new Position(SIZE, 0)));
         }
     }
 }
