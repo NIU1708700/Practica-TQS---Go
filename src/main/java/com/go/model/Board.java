@@ -66,7 +66,7 @@ public class Board {
         return result;
     }
 
-    public void remove(Position position) {
+    public Board remove(Position position) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 

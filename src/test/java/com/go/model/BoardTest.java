@@ -348,4 +348,117 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.isInside(null));
         }
     }
+
+    @Nested
+    @DisplayName("remove(Position)")
+    class Remove {
+
+        @Test
+        void returnsNewBoard() {
+            Board original = board.place(new Position(3, 3), Color.Black);
+
+            Board result = original.remove(new Position(3, 3));
+
+            assertNotNull(result);
+            assertNotSame(original, result);
+        }
+
+        @Test
+        void newBoard_positionIsEmpty() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.Black);
+
+            Board result = original.remove(pos);
+
+            assertTrue(result.get(pos).isEmpty());
+        }
+
+        @Test
+        void originalBoard_isNotModified() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.White);
+
+            original.remove(pos);
+
+            assertEquals(Optional.of(Color.White), original.get(pos));
+        }
+
+        @Test
+        void newBoard_keepsSize() {
+            Board original = board.place(new Position(3, 3), Color.Black);
+
+            Board result = original.remove(new Position(3, 3));
+
+            assertEquals(SIZE, result.getSize());
+        }
+
+        @Test
+        void otherStones_areKept() {
+            Position removed = new Position(3, 3);
+            Position black = new Position(3, 4);
+            Position white = new Position(4, 3);
+            Board original = board.place(removed, Color.Black)
+                    .place(black, Color.Black)
+                    .place(white, Color.White);
+
+            Board result = original.remove(removed);
+
+            assertEquals(Optional.of(Color.Black), result.get(black));
+            assertEquals(Optional.of(Color.White), result.get(white));
+        }
+
+        @Test
+        void emptyPosition_staysEmpty() {
+            Position pos = new Position(3, 3);
+
+            Board result = assertDoesNotThrow(() -> board.remove(pos));
+
+            assertTrue(result.get(pos).isEmpty());
+        }
+
+        @Test
+        void placeThenRemove_leavesBoardEmpty() {
+            Position pos = new Position(3, 3);
+
+            Board result = board.place(pos, Color.Black).remove(pos);
+
+            for (int x = 0; x < SIZE; x++) {
+                for (int y = 0; y < SIZE; y++) {
+                    assertTrue(result.get(new Position(x, y)).isEmpty());
+                }
+            }
+        }
+
+        @Test
+        void corners_canBeRemoved() {
+            Position[] corners = {
+                    new Position(0, 0), new Position(0, SIZE - 1),
+                    new Position(SIZE - 1, 0), new Position(SIZE - 1, SIZE - 1)
+            };
+
+            for (Position corner : corners) {
+                Board result = board.place(corner, Color.White).remove(corner);
+                assertTrue(result.get(corner).isEmpty());
+            }
+        }
+
+        @Test
+        void nullPosition_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.remove(null));
+        }
+
+        @Test
+        void negativeCoordinates_throwAssertionError() {
+            assertThrows(AssertionError.class, () -> board.remove(new Position(-1, 0)));
+            assertThrows(AssertionError.class, () -> board.remove(new Position(0, -1)));
+            assertThrows(AssertionError.class, () -> board.remove(new Position(-1, -1)));
+        }
+
+        @Test
+        void coordinatesEqualToSize_throwAssertionError() {
+            assertThrows(AssertionError.class, () -> board.remove(new Position(SIZE, 0)));
+            assertThrows(AssertionError.class, () -> board.remove(new Position(0, SIZE)));
+            assertThrows(AssertionError.class, () -> board.remove(new Position(SIZE, SIZE)));
+        }
+    }
 }
