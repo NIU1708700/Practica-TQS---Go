@@ -89,6 +89,14 @@ public class Board {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
+    public Board updateCaptures(int amount, Color color) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public int getCaptures(Color color) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
     public Board copy() {
         Board result = new Board(size, scoring);
         for (int i = 0; i < size; i++) {
