@@ -1,12 +1,4 @@
 package com.go.model;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
-
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -20,31 +12,31 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
-import static org.mockito.Mockito.when;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 public class BoardTest
 {
     private static final int SIZE = 9;
 
-    @Mock
-    private Scoring scoring;
+    private ScoringMockObject scoring;
 
     private Board board;
 
     @BeforeEach
     void setUp() {
+        scoring = new ScoringMockObject(7.5);
         board = new Board(SIZE, scoring);
     }
 
     @Test
     public void Board()
     {
-        Scoring scoring = new ChineseScoring(1);
         Board board = new Board(9,scoring);
         assertEquals(9,board.getSize());
 
@@ -1172,37 +1164,37 @@ public class BoardTest
     @Nested
     @DisplayName("calculateScore()")
     class CalculateScore {
-
+        
         @Test
         void delegatesToScoring() {
             Map<Color, Double> expected = Map.of(Color.Black, 10.0, Color.White, 7.5);
-            when(scoring.calculate(board)).thenReturn(expected);
+            scoring.setResult(expected);
 
             Map<Color, Double> result = board.calculateScore();
 
             assertEquals(expected, result);
-            verify(scoring).calculate(board);
+            assertTrue(scoring.wasCalledWith(board));
         }
 
         @Test
         void callsScoringOnlyOnce() {
-            when(scoring.calculate(board)).thenReturn(Map.of(Color.Black, 0.0, Color.White, 7.5));
+            scoring.setResult(Map.of(Color.Black, 0.0, Color.White, 7.5));
 
             board.calculateScore();
 
-            verify(scoring, times(1)).calculate(board);
-            verifyNoMoreInteractions(scoring);
+            assertEquals(1, scoring.getCalls());
+            assertTrue(scoring.wasCalledWith(board));
         }
 
         @Test
         void passesCurrentBoard_notAPreviousOne() {
             Board current = board.place(new Position(3, 3), Color.Black);
-            when(scoring.calculate(current)).thenReturn(Map.of(Color.Black, 1.0, Color.White, 7.5));
+            scoring.setResult(Map.of(Color.Black, 1.0, Color.White, 7.5));
 
             current.calculateScore();
 
-            verify(scoring).calculate(current);
-            verify(scoring, never()).calculate(board);
+            assertTrue(scoring.wasCalledWith(current));
+            assertFalse(scoring.wasCalledWith(board));
         }
     }
 }
