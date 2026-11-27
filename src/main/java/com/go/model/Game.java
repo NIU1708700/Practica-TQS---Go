@@ -34,7 +34,7 @@ public class Game {
             throw new IllegalStateException("Game is over.");
         }
         
-        rules.apply(pos, turn);
+        rules.apply(board, pos, turn);
         turn = turn.opposite();
         consecutivePasses = 0;
         this.invariant();

@@ -51,7 +51,7 @@ class GameTest {
 
             game.play(pos);
 
-            verify(rules).apply(pos, Color.Black);
+            verify(rules).apply(board, pos, Color.Black);
         }
 
         @Test
@@ -76,7 +76,7 @@ class GameTest {
             Position pos = new Position(3, 3);
 
             doThrow(new IlegalMoveException("Illegal move"))
-                    .when(rules).apply(pos, Color.Black);
+                    .when(rules).apply(board, pos, Color.Black);
 
             assertThrows(IlegalMoveException.class, () -> game.play(pos));
         }
@@ -89,7 +89,7 @@ class GameTest {
 
             Position pos = new Position(3, 3);
             doThrow(new IlegalMoveException("Illegal move"))
-                    .when(rules).apply(pos, Color.White);
+                    .when(rules).apply(board, pos, Color.White);
 
             assertThrows(IlegalMoveException.class, () -> game.play(pos));
 

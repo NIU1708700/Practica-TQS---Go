@@ -4,14 +4,13 @@ import java.util.List;
 
 public class Rules {
     private List<String> boardHistory;
-    private final Board board;
 
-    public Rules(Board board) {
-        this.board = board;
-        this.boardHistory = List.of(board.getHashCode());
+    public Rules(Board initialBoard) {
+        this.boardHistory = List.of(initialBoard.getHashCode());
     }
-    public void apply(Position pos, Color color) {
+
+    public Board apply(Board board, Position pos, Color color) {
         throw new UnsupportedOperationException("Not implemented yet");
     }
-    
+
 }
