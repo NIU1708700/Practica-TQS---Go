@@ -183,5 +183,16 @@ class JapaneseScoringTest {
         void negativeKomi_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> new JapaneseScoring(-1));
         }
+
+        @Test
+        void zeroKomi_emptyBoardIsATie() {
+            JapaneseScoring noKomi = new JapaneseScoring(0);
+            MockBoard board = new MockBoard(new Color[][]{{E, E}, {E, E}});
+
+            Map<Color, Double> score = noKomi.calculate(board);
+
+            assertEquals(0.0, score.get(B), DELTA);
+            assertEquals(0.0, score.get(W), DELTA);
+        }
     }
 }

@@ -37,6 +37,18 @@ public class PositionTest {
         });
         assertEquals("Les coordenades no poden ser negatives", thrown.getMessage());
     }
+
+    @Test
+    void rowMinusOne_throwsAssertionError() {
+        assertThrows(AssertionError.class, () -> new Position(0, -1));
+    }
+
+    @Test
+    void zeroCoordinates_areValid() {
+        position = new Position(0, 0);
+        assertEquals(0, position.getRow());
+        assertEquals(0, position.getCol());
+    }
     @Nested 
     @DisplayName("equals()")
     class Equals {
