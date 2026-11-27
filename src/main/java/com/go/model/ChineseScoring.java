@@ -9,6 +9,6 @@ public class ChineseScoring extends Scoring {
 
     @Override
     public Map<Color, Double> calculate(Board board) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return Map.of(Color.Black, 0.0, Color.White, getKomi());
     }
 }
