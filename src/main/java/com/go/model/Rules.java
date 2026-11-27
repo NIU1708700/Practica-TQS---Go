@@ -1,5 +1,6 @@
 package com.go.model;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -7,7 +8,8 @@ public class Rules {
     private List<String> boardHistory;
 
     public Rules(Board initialBoard) {
-        this.boardHistory = List.of(initialBoard.getHashCode());
+        this.boardHistory = new ArrayList<>();
+        this.boardHistory.add(initialBoard.getHashCode());
     }
 
     public Board apply(Board board, Position pos, Color color) {
@@ -39,6 +41,12 @@ public class Rules {
         if (next.getGroupAt(pos).isCaptured()) {
             throw new IlegalMoveException("Suicide is not allowed");
         }
+
+        String hash = next.getHashCode();
+        if (boardHistory.contains(hash)) {
+            throw new IlegalMoveException("Ko: the position would repeat");
+        }
+        boardHistory.add(hash);
 
         return next;
     }
