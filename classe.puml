@@ -62,6 +62,7 @@ package "com.go.model" {
     + get(position : Position) : Optional<Color>
     + place(position : Position, color : Color) : Board
     + remove(position : Position) : Board
+    + removeGroup(group : Group) : Board
     + isInside(position : Position) : boolean
     + getNeighbors(position : Position) : List<Position>
     + getGroupAt(position : Position) : Group
