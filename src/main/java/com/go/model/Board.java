@@ -86,6 +86,21 @@ public class Board {
         return result;
     }
 
+    public Board removeGroup(Group group) {
+        assert group != null;
+
+        Board result = copy();
+        for (Position stone : group.getStones()) {
+            assert isInside(stone);
+            assert get(stone).equals(Optional.of(group.getColor()));
+
+            result.intersections[stone.getRow()][stone.getCol()] = null;
+        }
+
+        assert result.invariant();
+        return result;
+    }
+
     public boolean isInside(Position position) {
         assert position != null;
 

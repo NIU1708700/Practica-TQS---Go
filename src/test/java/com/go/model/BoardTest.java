@@ -468,6 +468,113 @@ public class BoardTest
     }
 
     @Nested
+    @DisplayName("removeGroup(Group)")
+    class RemoveGroup {
+
+        @Test
+        void returnsNewBoard() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.Black);
+
+            Board result = original.removeGroup(original.getGroupAt(pos));
+
+            assertNotNull(result);
+            assertNotSame(original, result);
+        }
+
+        @Test
+        void singleStoneGroup_isRemoved() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.Black);
+
+            Board result = original.removeGroup(original.getGroupAt(pos));
+
+            assertTrue(result.get(pos).isEmpty());
+        }
+
+        @Test
+        void twoStoneGroup_isFullyRemoved() {
+            Position a = new Position(3, 3);
+            Position b = new Position(4, 3);
+            Board original = board.place(a, Color.White).place(b, Color.White);
+
+            Board result = original.removeGroup(original.getGroupAt(a));
+
+            assertTrue(result.get(a).isEmpty());
+            assertTrue(result.get(b).isEmpty());
+        }
+
+        @Test
+        void groupFillingAWholeRow_isFullyRemoved() {
+            Board original = board;
+            for (int x = 0; x < SIZE; x++) {
+                original = original.place(new Position(x, 4), Color.Black);
+            }
+
+            Board result = original.removeGroup(original.getGroupAt(new Position(0, 4)));
+
+            assertEquals(0, result.count(Color.Black));
+        }
+
+        @Test
+        void otherStones_areKept() {
+            Position removed = new Position(3, 3);
+            Position sameColorElsewhere = new Position(6, 6);
+            Position opponentNextTo = new Position(3, 4);
+            Board original = board.place(removed, Color.Black)
+                    .place(sameColorElsewhere, Color.Black)
+                    .place(opponentNextTo, Color.White);
+
+            Board result = original.removeGroup(original.getGroupAt(removed));
+
+            assertEquals(Optional.of(Color.Black), result.get(sameColorElsewhere));
+            assertEquals(Optional.of(Color.White), result.get(opponentNextTo));
+        }
+
+        @Test
+        void originalBoard_isNotModified() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.Black);
+
+            original.removeGroup(original.getGroupAt(pos));
+
+            assertEquals(Optional.of(Color.Black), original.get(pos));
+        }
+
+        @Test
+        void captures_areNotChanged() {
+            Position pos = new Position(3, 3);
+            Board original = board.updateCaptures(2, Color.White).place(pos, Color.Black);
+
+            Board result = original.removeGroup(original.getGroupAt(pos));
+
+            assertEquals(2, result.getCaptures(Color.White));
+            assertEquals(0, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void nullGroup_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> board.removeGroup(null));
+        }
+
+        @Test
+        void groupNotOnBoard_throwsAssertionError() {
+            Group notOnBoard = new Group(Color.Black, Set.of(new Position(3, 3)), Set.of());
+
+            assertThrows(AssertionError.class, () -> board.removeGroup(notOnBoard));
+        }
+
+        @Test
+        void groupWithWrongColor_throwsAssertionError() {
+            Position pos = new Position(3, 3);
+            Board original = board.place(pos, Color.White);
+            Group wrongColor = new Group(Color.Black, Set.of(pos), Set.of());
+
+            assertThrows(AssertionError.class, () -> original.removeGroup(wrongColor));
+        }
+    }
+
+    @Nested
     @DisplayName("getCaptures(Color)")
     class GetCaptures {
 
