@@ -1,0 +1,10 @@
+id,size,zone,color,cell
+1,5,corner,Black,empty
+2,5,edge,White,same
+3,5,center,Black,opponent
+4,9,corner,White,same
+5,9,edge,Black,opponent
+6,9,center,White,empty
+7,19,corner,White,opponent
+8,19,edge,White,empty
+9,19,center,Black,same

@@ -1,4 +1,5 @@
 package com.go.model;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -204,6 +207,52 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, 0), Color.Black));
             assertThrows(AssertionError.class, () -> board.place(new Position(0, SIZE), Color.Black));
             assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, SIZE), Color.Black));
+        }
+    }
+
+    /*
+     * Pairwise testing of place(): 4 factors (size, zone, color, cell state) give
+     * 3 x 3 x 2 x 3 = 54 combinations; the 9 cases in place_pairwise.csv cover
+     * every pair of values of any two factors.
+     */
+    @Nested
+    @DisplayName("place(Position, Color) - pairwise")
+    class PlacePairwise {
+
+        private Position positionIn(String zone, int size) {
+            return switch (zone) {
+                case "corner" -> new Position(0, 0);
+                case "edge" -> new Position(0, size / 2);
+                case "center" -> new Position(size / 2, size / 2);
+                default -> throw new IllegalArgumentException("Unknown zone: " + zone);
+            };
+        }
+
+        private Board prepareCell(Board empty, Position pos, Color color, String cell) {
+            return switch (cell) {
+                case "empty" -> empty;
+                case "same" -> empty.place(pos, color);
+                case "opponent" -> empty.place(pos, color.opposite());
+                default -> throw new IllegalArgumentException("Unknown cell state: " + cell);
+            };
+        }
+
+        @ParameterizedTest(name = "#{0}: size={1}, zone={2}, color={3}, cell={4}")
+        @CsvFileSource(resources = "/place_pairwise.csv", numLinesToSkip = 1)
+        void place_pairwise(int id, int size, String zone, Color color, String cell) {
+            Position pos = positionIn(zone, size);
+            Board before = prepareCell(new Board(size, scoring), pos, color, cell);
+            Optional<Color> cellBefore = before.get(pos);
+
+            Board result = before.place(pos, color);
+
+            // The stone is placed (overwriting whatever was there) and nothing else changes
+            assertEquals(Optional.of(color), result.get(pos));
+            assertEquals(1, result.count(color));
+            assertEquals(0, result.count(color.opposite()));
+            assertEquals(size, result.getSize());
+            // The original board is not modified
+            assertEquals(cellBefore, before.get(pos));
         }
     }
 
@@ -757,6 +806,37 @@ public class BoardTest
         void positionOutside_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(0, SIZE)));
+        }
+    }
+
+    /*
+     * Data driven tests of getNeighbors(): every row of getNeighbors.csv is a case
+     * (board size, position, expected number of neighbors and the expected neighbors as "x:y|x:y").
+     */
+    @Nested
+    @DisplayName("getNeighbors(Position) - data driven")
+    class GetNeighborsDataDriven {
+
+        private Set<Position> parse(String neighbors) {
+            Set<Position> positions = new HashSet<>();
+            if (neighbors == null) return positions;
+
+            for (String pair : neighbors.split("\\|")) {
+                String[] coords = pair.split(":");
+                positions.add(new Position(Integer.parseInt(coords[0]), Integer.parseInt(coords[1])));
+            }
+            return positions;
+        }
+
+        @ParameterizedTest(name = "size={0}, ({1},{2}) -> {3} neighbors")
+        @CsvFileSource(resources = "/getNeighbors.csv", numLinesToSkip = 1)
+        void getNeighbors_fromCsv(int size, int x, int y, int expectedCount, String expectedNeighbors) {
+            Board testBoard = new Board(size, scoring);
+
+            List<Position> neighbors = testBoard.getNeighbors(new Position(x, y));
+
+            assertEquals(expectedCount, neighbors.size());
+            assertEquals(parse(expectedNeighbors), new HashSet<>(neighbors));
         }
     }
 
