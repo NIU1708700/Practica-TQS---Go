@@ -127,5 +127,54 @@ class RulesTest {
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> rules.apply(board, new Position(3, 3), null));
         }
+
+        @Test
+        void surroundedStone_isCaptured() {
+            Position white = new Position(3, 3);
+            Board before = board.place(white, Color.White)
+                    .place(new Position(2, 3), Color.Black)
+                    .place(new Position(4, 3), Color.Black)
+                    .place(new Position(3, 2), Color.Black);
+
+            Board result = rules.apply(before, new Position(3, 4), Color.Black);
+
+            assertTrue(result.get(white).isEmpty());
+            assertEquals(1, result.getCaptures(Color.Black));
+            assertEquals(0, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void stoneInCorner_isCapturedWithTwoStones() {
+            Position corner = new Position(0, 0);
+            Board before = board.place(corner, Color.Black)
+                    .place(new Position(1, 0), Color.White);
+
+            Board result = rules.apply(before, new Position(0, 1), Color.White);
+
+            assertTrue(result.get(corner).isEmpty());
+            assertEquals(1, result.getCaptures(Color.White));
+        }
+
+        @Test
+        void stoneWithLibertiesLeft_isNotCaptured() {
+            Position white = new Position(3, 3);
+            Board before = board.place(white, Color.White)
+                    .place(new Position(2, 3), Color.Black);
+
+            Board result = rules.apply(before, new Position(4, 3), Color.Black);
+
+            assertEquals(Optional.of(Color.White), result.get(white));
+            assertEquals(0, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void ownStonesNextToMove_areNotRemoved() {
+            Position own = new Position(3, 3);
+            Board before = board.place(own, Color.Black);
+
+            Board result = rules.apply(before, new Position(3, 4), Color.Black);
+
+            assertEquals(Optional.of(Color.Black), result.get(own));
+        }
     }
 }
