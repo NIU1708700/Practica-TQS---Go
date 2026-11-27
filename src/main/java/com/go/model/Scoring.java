@@ -6,6 +6,8 @@ public abstract class Scoring {
     private double komi;
 
     public Scoring(double komi) {
+        assert komi >= 0;
+
         this.komi = komi;
     }
 

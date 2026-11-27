@@ -16,6 +16,8 @@ public class ChineseScoring extends Scoring {
 
     @Override
     public Map<Color, Double> calculate(Board board) {
+        assert board != null;
+
         Map<Color, Integer> territory = countTerritory(board);
 
         double black = board.count(Color.Black) + territory.get(Color.Black);
