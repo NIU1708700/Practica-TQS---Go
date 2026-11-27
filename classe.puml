@@ -41,7 +41,9 @@ package "com.go.model" {
   abstract class Scoring {
     - komi : double
     + Scoring(komi : double)
+    # getKomi() : double
     + {abstract} calculate(board : Board) : Map<Color, Double>
+    # countTerritory(board : Board) : Map<Color, Integer>
   }
 
   class ChineseScoring {
@@ -49,9 +51,9 @@ package "com.go.model" {
     + calculate(board : Board) : Map<Color, Double>
   }
 
-  abstract class JapaneseScoring {
+  class JapaneseScoring {
     + JapaneseScoring(komi : double)
-    + {abstract} calculate(board : Board) : Map<Color, Double>
+    + calculate(board : Board) : Map<Color, Double>
   }
 
   class Board {
