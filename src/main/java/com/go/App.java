@@ -13,6 +13,7 @@ import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 
 // Builds the model, the view and the controller, and starts the game
+// Prova CI: aquesta línia de comentari supera expressament el límit de 120 caràcters per comprovar que Checkstyle falla al PR
 public class App {
 
     public static void main(String[] args) {
