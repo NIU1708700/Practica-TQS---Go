@@ -210,6 +210,52 @@ public class BoardTest
         }
     }
 
+    /*
+     * Pairwise testing of place(): 4 factors (size, zone, color, cell state) give
+     * 3 x 3 x 2 x 3 = 54 combinations; the 9 cases in place_pairwise.csv cover
+     * every pair of values of any two factors.
+     */
+    @Nested
+    @DisplayName("place(Position, Color) - pairwise")
+    class PlacePairwise {
+
+        private Position positionIn(String zone, int size) {
+            return switch (zone) {
+                case "corner" -> new Position(0, 0);
+                case "edge" -> new Position(0, size / 2);
+                case "center" -> new Position(size / 2, size / 2);
+                default -> throw new IllegalArgumentException("Unknown zone: " + zone);
+            };
+        }
+
+        private Board prepareCell(Board empty, Position pos, Color color, String cell) {
+            return switch (cell) {
+                case "empty" -> empty;
+                case "same" -> empty.place(pos, color);
+                case "opponent" -> empty.place(pos, color.opposite());
+                default -> throw new IllegalArgumentException("Unknown cell state: " + cell);
+            };
+        }
+
+        @ParameterizedTest(name = "#{0}: size={1}, zone={2}, color={3}, cell={4}")
+        @CsvFileSource(resources = "/place_pairwise.csv", numLinesToSkip = 1)
+        void place_pairwise(int id, int size, String zone, Color color, String cell) {
+            Position pos = positionIn(zone, size);
+            Board before = prepareCell(new Board(size, scoring), pos, color, cell);
+            Optional<Color> cellBefore = before.get(pos);
+
+            Board result = before.place(pos, color);
+
+            // The stone is placed (overwriting whatever was there) and nothing else changes
+            assertEquals(Optional.of(color), result.get(pos));
+            assertEquals(1, result.count(color));
+            assertEquals(0, result.count(color.opposite()));
+            assertEquals(size, result.getSize());
+            // The original board is not modified
+            assertEquals(cellBefore, before.get(pos));
+        }
+    }
+
     @Nested
     @DisplayName("copy()")
     class Copy {
