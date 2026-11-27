@@ -27,6 +27,8 @@ class GameTest {
 
     @BeforeEach
     void setUp() {
+        // By default a move keeps the same (mocked) board
+        lenient().when(rules.apply(any(), any(), any())).thenReturn(board);
         game = new Game(rules, board);
     }
 
@@ -52,6 +54,30 @@ class GameTest {
             game.play(pos);
 
             verify(rules).apply(board, pos, Color.Black);
+        }
+
+        @Test
+        void validMove_updatesBoard() {
+            Position pos = new Position(3, 3);
+            Board next = mock(Board.class);
+            when(rules.apply(board, pos, Color.Black)).thenReturn(next);
+
+            game.play(pos);
+
+            assertSame(next, game.getBoard());
+        }
+
+        @Test
+        void consecutiveMoves_useCurrentBoard() {
+            Position first = new Position(3, 3);
+            Position second = new Position(4, 4);
+            Board next = mock(Board.class);
+            when(rules.apply(board, first, Color.Black)).thenReturn(next);
+
+            game.play(first);
+            game.play(second);
+
+            verify(rules).apply(next, second, Color.White);
         }
 
         @Test
