@@ -32,7 +32,7 @@ public class Rules {
             if (stone.isPresent() && stone.get() == color.opposite()) {
                 Group group = next.getGroupAt(neighbor);
                 if (group.isCaptured()) {
-                    next = removeGroup(next, group).updateCaptures(group.size(), color);
+                    next = next.removeGroup(group).updateCaptures(group.size(), color);
                 }
             }
         }
@@ -49,14 +49,6 @@ public class Rules {
         boardHistory.add(hash);
 
         return next;
-    }
-
-    private Board removeGroup(Board board, Group group) {
-        Board result = board;
-        for (Position stone : group.getStones()) {
-            result = result.remove(stone);
-        }
-        return result;
     }
 
 }
