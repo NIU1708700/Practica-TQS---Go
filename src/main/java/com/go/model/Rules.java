@@ -1,6 +1,7 @@
 package com.go.model;
 
 import java.util.List;
+import java.util.Optional;
 
 public class Rules {
     private List<String> boardHistory;
@@ -21,7 +22,17 @@ public class Rules {
             throw new IlegalMoveException("Position already occupied");
         }
 
-        return board.place(pos, color);
+        Board next = board.place(pos, color);
+
+        for (Position neighbor : next.getNeighbors(pos)) {
+            Optional<Color> stone = next.get(neighbor);
+            if (stone.isPresent() && stone.get() == color.opposite()
+                    && next.getGroupAt(neighbor).isCaptured()) {
+                next = next.remove(neighbor).updateCaptures(1, color);
+            }
+        }
+
+        return next;
     }
 
 }
