@@ -613,6 +613,14 @@ public class BoardTest
 
             assertThrows(AssertionError.class, () -> original.removeGroup(wrongColor));
         }
+
+        // Caja blanca: assert isInside(stone) a F (piedra del grupo fuera del tablero).
+        @Test
+        void groupOutsideBoard_throwsAssertionError() {
+            Group outside = new Group(Color.Black, Set.of(new Position(SIZE, 0)), Set.of());
+
+            assertThrows(AssertionError.class, () -> board.removeGroup(outside));
+        }
     }
 
     @Nested

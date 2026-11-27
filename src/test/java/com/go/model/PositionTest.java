@@ -66,6 +66,24 @@ public class PositionTest {
             position = new Position(3,3);
             assertFalse(position.equals(null));
         }
+
+        @Test
+        void otherClassIsNotEqual() {
+            position = new Position(3, 3);
+            assertFalse(position.equals("3,3"));
+        }
+
+        @Test
+        void sameColumnDifferentRowIsNotEqual() {
+            position = new Position(3, 3);
+            assertFalse(position.equals(new Position(3, 4)));
+        }
+
+        @Test
+        void sameRowDifferentColumnIsNotEqual() {
+            position = new Position(3, 3);
+            assertFalse(position.equals(new Position(4, 3)));
+        }
     }
 
     @Nested

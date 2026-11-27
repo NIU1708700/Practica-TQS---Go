@@ -53,6 +53,33 @@ class GameTest {
         assertNull(game.getWinner());
     }
 
+    @Nested
+    @DisplayName("invariant()")
+    class Invariant {
+
+        // Caja blanca: invariant(), assert board != null a F (desde el constructor).
+        @Test
+        void nullBoard_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> new Game(rules, null));
+        }
+
+        // Caja blanca: invariant(), assert rules != null a F (desde el constructor).
+        @Test
+        void nullRules_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> new Game(null, board));
+        }
+
+        // Caja blanca: invariant(), assert board != null a F al final de play()
+        // (Rules incumple su contrato y devuelve un tablero null).
+        @Test
+        void rulesReturningNullBoard_throwsAssertionError() {
+            Position pos = new Position(3, 3);
+            when(rules.apply(board, pos, Color.Black)).thenReturn(null);
+
+            assertThrows(AssertionError.class, () -> game.play(pos));
+        }
+    }
+
 
     
     @Nested

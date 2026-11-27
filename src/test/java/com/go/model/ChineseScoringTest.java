@@ -41,7 +41,7 @@ class ChineseScoringTest {
                     {E, E, E}
             });
 
-            Map<Color, Double> score = scoring.calculate(board);
+            Map<Color, Double> score  = scoring.calculate(board);
 
             assertEquals(0.0, score.get(B), DELTA);
             assertEquals(KOMI, score.get(W), DELTA);
