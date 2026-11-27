@@ -1,14 +1,13 @@
 package com.go.model;
 
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 
 class JapaneseScoringTest {
 
@@ -30,6 +29,8 @@ class JapaneseScoringTest {
     @DisplayName("calculate(Board)")
     class Calculate {
 
+        // Caja blanca: D1 (A=F,B=F) y (A=F,B=T); D2=F; D3=T y F; D4=F con 0 colores.
+        // Bucles: L2/L3 con 3 iteraciones; L4 con 9; L5 con 2, 3 y 4 vecinos.
         @Test
         void emptyBoard_onlyWhiteHasKomi() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -44,6 +45,47 @@ class JapaneseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
+        // Caja blanca: D4=F con 0 colores.
+        // Bucles: L2/L3 con 1 iteracion; L4 con 1; L5 con 0 iteraciones (sin vecinos).
+        @Test
+        void oneByOneEmptyBoard_isNobodysTerritory() {
+            MockBoard board = new MockBoard(new Color[][]{{E}});
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(0.0, score.get(B), DELTA);
+            assertEquals(KOMI, score.get(W), DELTA);
+        }
+
+        // Caja blanca: D1 A=T (continue), no se busca ninguna region.
+        // Bucles: L2/L3 con 1 iteracion. calculate: la piedra NO cuenta en la puntuacion japonesa.
+        @Test
+        void oneByOneBoardWithStone_stoneIsNotCounted() {
+            MockBoard board = new MockBoard(new Color[][]{{B}});
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(0.0, score.get(B), DELTA);
+            assertEquals(KOMI, score.get(W), DELTA);
+        }
+
+        // Caja blanca: D4=T (Black).
+        // Bucles: L4 con 2 iteraciones (region de 2 casillas); L2/L3 con 2.
+        @Test
+        void twoCellRegion_isCountedAsTwo() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {E, E},
+                    {B, B}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(2.0, score.get(B), DELTA);   // solo territorio: las piedras no cuentan
+            assertEquals(KOMI, score.get(W), DELTA);
+        }
+
+        // Caja blanca: D1 A=T en todas las casillas, L4 nunca se ejecuta (no hay vacios).
+        // calculate: las piedras no suman puntos.
         @Test
         void stonesOnBoard_areNotCounted() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -58,6 +100,8 @@ class JapaneseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
+        // calculate: las capturas SI se suman (getCaptures de cada color).
+        // Bucles: L2/L3 con 2 iteraciones.
         @Test
         void captures_areCounted() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -71,6 +115,8 @@ class JapaneseScoringTest {
             assertEquals(2.0 + KOMI, score.get(W), DELTA);
         }
 
+        // Caja blanca: D2=T y F; D4=T (Black) dos veces -> merge suma sobre un valor ya existente.
+        // Bucles: L4 con 3 iteraciones en cada region.
         @Test
         void territorySurroundedByOneColor_isCounted() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -85,6 +131,7 @@ class JapaneseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
+        // Caja blanca: D4=F con 2 colores en el borde (region neutral).
         @Test
         void territoryTouchingBothColors_countsForNobody() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -99,6 +146,8 @@ class JapaneseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
+        // Caja blanca: varias regiones; D4=T para Black y para White. calculate: territorio + capturas.
+        // Bucles: L4 una vez por region, cada una con 1 iteracion; L5 con 2 (esquinas).
         @Test
         void territoryAndCaptures_areAdded() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -113,16 +162,23 @@ class JapaneseScoringTest {
             assertEquals(1.0 + 5.0 + KOMI, score.get(W), DELTA);
         }
 
+        // Caja blanca: camino del assert board != null que falla (precondicion).
         @Test
         void nullBoard_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> scoring.calculate(null));
         }
     }
 
+    /*
+     * CAJA BLANCA - Scoring(double): una decision, assert komi >= 0.
+     *   F -> negativeKomi_throwsAssertionError
+     *   T -> setUp() (komi = 6.5); el valor limite 0 se prueba en ChineseScoringTest.zeroKomi_isAllowed
+     */
     @Nested
     @DisplayName("JapaneseScoring(double)")
     class Constructor {
 
+        // Caja blanca: assert komi >= 0 a F.
         @Test
         void negativeKomi_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> new JapaneseScoring(-1));
