@@ -19,7 +19,9 @@ public class GroupTest {
 
     @BeforeEach
     void setUp() {
-        group = new Group(Color.Black, Set.of(new Position(1, 1), new Position(1, 2)), Set.of(new Position(0, 1), new Position(2, 1)));
+        group = new Group(Color.Black,
+                Set.of(new Position(1, 1), new Position(1, 2)),
+                Set.of(new Position(0, 1), new Position(2, 1)));
     }
 
     @Nested

@@ -5,7 +5,7 @@ import java.util.Map;
 
 public class Game {
     private final Rules rules;
-    private final Board board;
+    private Board board;
 
     private Color turn;
     private int consecutivePasses;
@@ -34,7 +34,7 @@ public class Game {
             throw new IllegalStateException("Game is over.");
         }
         
-        rules.apply(pos, turn);
+        board = rules.apply(board, pos, turn);
         turn = turn.opposite();
         consecutivePasses = 0;
         this.invariant();
