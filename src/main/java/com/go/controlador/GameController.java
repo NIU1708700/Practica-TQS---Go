@@ -1,6 +1,7 @@
 package com.go.controlador;
 
 import com.go.model.Game;
+import com.go.model.IlegalMoveException;
 import com.go.model.Position;
 import com.go.vista.GameListener;
 import com.go.vista.GameView;
@@ -25,7 +26,16 @@ public class GameController implements GameListener {
 
     @Override
     public void onMove(Position position) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert position != null;
+
+        try {
+            game.play(position);
+        } catch (IlegalMoveException | IllegalStateException e) {
+            view.showMessage(e.getMessage());
+            return;
+        }
+        view.showBoard(game.getBoard());
+        view.showTurn(game.getTurn());
     }
 
     @Override
