@@ -1,5 +1,5 @@
 @startuml
-title Joc del Go - Model (MVC)
+title Joc del Go - MVC
 
 package "com.go.model" {
 
@@ -59,7 +59,7 @@ package "com.go.model" {
   class Board {
     - size : int
     - captures : Map<Color, Integer>
-    ~ Board(size : int, scoring : Scoring)
+    + Board(size : int, scoring : Scoring)
     + getSize() : int
     + get(position : Position) : Optional<Color>
     + place(position : Position, color : Color) : Board
@@ -107,6 +107,52 @@ package "com.go.model" {
   }
 }
 
+package "com.go.vista" {
+
+  interface GameView {
+    + setListener(listener : GameListener) : void
+    + showBoard(board : Board) : void
+    + showTurn(turn : Color) : void
+    + showMessage(message : String) : void
+    + showGameOver(winner : Color, score : Map<Color, Double>) : void
+  }
+
+  interface GameListener {
+    + onMove(position : Position) : void
+    + onPass() : void
+    + onResign() : void
+  }
+
+  class SwingGameView {
+    + SwingGameView(size : int)
+  }
+
+  class BoardPanel {
+    ~ BoardPanel(size : int)
+    ~ setBoard(board : Board) : void
+    ~ setListener(listener : GameListener) : void
+    ~ setPlayable(playable : boolean) : void
+  }
+}
+
+package "com.go.controlador" {
+
+  class GameController {
+    + GameController(game : Game, view : GameView)
+    + start() : void
+    + onMove(position : Position) : void
+    + onPass() : void
+    + onResign() : void
+  }
+}
+
+package "com.go" {
+
+  class App {
+    + {static} main(args : String[]) : void
+  }
+}
+
 class RuntimeException
 IlegalMoveException --|> RuntimeException
 ChineseScoring --|> Scoring
@@ -133,5 +179,27 @@ Board ..> Group : crea
 Group --> "1" Color : color
 Group --> "1..*" Position : stones
 Group --> "*" Position : liberties
+
+class JFrame
+class JPanel
+SwingGameView --|> JFrame
+SwingGameView ..|> GameView
+BoardPanel --|> JPanel
+SwingGameView *-- "1" BoardPanel : boardPanel
+SwingGameView --> "0..1" GameListener : listener
+BoardPanel --> "0..1" GameListener : listener
+BoardPanel ..> Board : dibuixa
+
+GameController ..|> GameListener
+GameController --> "1" Game : game
+GameController --> "1" GameView : view
+GameController ..> IlegalMoveException : captura
+
+App ..> Game : crea
+App ..> Board : crea
+App ..> Rules : crea
+App ..> Scoring : crea
+App ..> SwingGameView : crea
+App ..> GameController : crea
 
 @enduml

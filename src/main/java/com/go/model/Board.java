@@ -23,7 +23,7 @@ public class Board {
 
     private Map<Color, Integer> captures;
 
-    Board(int size, Scoring scoring) {
+    public Board(int size, Scoring scoring) {
         assert size > 0;
         assert scoring != null;
 
