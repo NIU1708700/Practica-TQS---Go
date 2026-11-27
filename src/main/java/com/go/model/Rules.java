@@ -24,15 +24,26 @@ public class Rules {
 
         Board next = board.place(pos, color);
 
+        // A group already removed through another neighbor shows up as empty here
         for (Position neighbor : next.getNeighbors(pos)) {
             Optional<Color> stone = next.get(neighbor);
-            if (stone.isPresent() && stone.get() == color.opposite()
-                    && next.getGroupAt(neighbor).isCaptured()) {
-                next = next.remove(neighbor).updateCaptures(1, color);
+            if (stone.isPresent() && stone.get() == color.opposite()) {
+                Group group = next.getGroupAt(neighbor);
+                if (group.isCaptured()) {
+                    next = removeGroup(next, group).updateCaptures(group.size(), color);
+                }
             }
         }
 
         return next;
+    }
+
+    private Board removeGroup(Board board, Group group) {
+        Board result = board;
+        for (Position stone : group.getStones()) {
+            result = result.remove(stone);
+        }
+        return result;
     }
 
 }
