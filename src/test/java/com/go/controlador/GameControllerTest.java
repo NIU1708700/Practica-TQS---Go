@@ -14,13 +14,17 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -129,6 +133,96 @@ class GameControllerTest {
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> view.getListener().onMove(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("onPass()")
+    class OnPass {
+
+        @Test
+        void firstPass_showsTheNextTurn() {
+            when(game.isGameOver()).thenReturn(false);
+            when(game.getTurn()).thenReturn(Color.White);
+
+            view.getListener().onPass();
+
+            verify(game).pass();
+            assertEquals(List.of(Color.White), view.getTurns());
+            assertFalse(view.isGameOverShown());
+        }
+
+        @Test
+        void secondPass_showsWinnerAndScore() {
+            Map<Color, Double> score = Map.of(Color.Black, 10.0, Color.White, 15.5);
+            when(game.isGameOver()).thenReturn(true);
+            when(game.getWinner()).thenReturn(Color.White);
+            when(game.getScore()).thenReturn(score);
+
+            view.getListener().onPass();
+
+            assertTrue(view.isGameOverShown());
+            assertEquals(Color.White, view.getWinner());
+            assertEquals(score, view.getScore());
+        }
+
+        @Test
+        void secondPass_tie_showsNoWinner() {
+            Map<Color, Double> score = Map.of(Color.Black, 7.5, Color.White, 7.5);
+            when(game.isGameOver()).thenReturn(true);
+            when(game.getWinner()).thenReturn(null);
+            when(game.getScore()).thenReturn(score);
+
+            view.getListener().onPass();
+
+            assertTrue(view.isGameOverShown());
+            assertNull(view.getWinner());
+        }
+
+        @Test
+        void passAfterGameOver_showsMessage() {
+            doThrow(new IllegalStateException("Game is over.")).when(game).pass();
+
+            view.getListener().onPass();
+
+            assertEquals(List.of("Game is over."), view.getMessages());
+            assertFalse(view.isGameOverShown());
+        }
+    }
+
+    @Nested
+    @DisplayName("onResign()")
+    class OnResign {
+
+        @Test
+        void resign_showsTheOtherPlayerAsWinner() {
+            when(game.getWinner()).thenReturn(Color.Black);
+
+            view.getListener().onResign();
+
+            verify(game).resign();
+            assertTrue(view.isGameOverShown());
+            assertEquals(Color.Black, view.getWinner());
+        }
+
+        @Test
+        void resign_doesNotCalculateTheScore() {
+            when(game.getWinner()).thenReturn(Color.Black);
+
+            view.getListener().onResign();
+
+            verify(game, never()).getScore();
+            assertTrue(view.getScore().isEmpty());
+        }
+
+        @Test
+        void resignAfterGameOver_showsMessage() {
+            doThrow(new IllegalStateException("Game is over.")).when(game).resign();
+
+            view.getListener().onResign();
+
+            assertEquals(List.of("Game is over."), view.getMessages());
+            assertFalse(view.isGameOverShown());
         }
     }
 }
