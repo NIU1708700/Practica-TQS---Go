@@ -234,6 +234,55 @@ class RulesTest {
         }
 
         @Test
+        void singleStoneSuicide_isIllegal() {
+            Board before = board.place(new Position(1, 0), Color.Black)
+                    .place(new Position(0, 1), Color.Black);
+
+            assertThrows(IlegalMoveException.class,
+                    () -> rules.apply(before, new Position(0, 0), Color.White));
+        }
+
+        @Test
+        void groupSuicide_isIllegal() {
+            // White (0,0) + (1,0) would be left without liberties
+            Board before = board.place(new Position(0, 0), Color.White)
+                    .place(new Position(0, 1), Color.Black)
+                    .place(new Position(1, 1), Color.Black)
+                    .place(new Position(2, 0), Color.Black);
+
+            assertThrows(IlegalMoveException.class,
+                    () -> rules.apply(before, new Position(1, 0), Color.White));
+        }
+
+        @Test
+        void suicide_doesNotModifyBoard() {
+            Position corner = new Position(0, 0);
+            Board before = board.place(new Position(1, 0), Color.Black)
+                    .place(new Position(0, 1), Color.Black);
+
+            assertThrows(IlegalMoveException.class, () -> rules.apply(before, corner, Color.White));
+
+            assertTrue(before.get(corner).isEmpty());
+        }
+
+        @Test
+        void moveWithoutLibertiesThatCaptures_isLegal() {
+            // Black (0,0) has no liberties until it captures white (1,0)
+            Position move = new Position(0, 0);
+            Position captured = new Position(1, 0);
+            Board before = board.place(captured, Color.White)
+                    .place(new Position(0, 1), Color.White)
+                    .place(new Position(2, 0), Color.Black)
+                    .place(new Position(1, 1), Color.Black);
+
+            Board result = rules.apply(before, move, Color.Black);
+
+            assertEquals(Optional.of(Color.Black), result.get(move));
+            assertTrue(result.get(captured).isEmpty());
+            assertEquals(1, result.getCaptures(Color.Black));
+        }
+
+        @Test
         void ownStonesNextToMove_areNotRemoved() {
             Position own = new Position(3, 3);
             Board before = board.place(own, Color.Black);
