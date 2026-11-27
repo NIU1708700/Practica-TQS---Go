@@ -10,11 +10,17 @@ public class GameController implements GameListener {
     private final GameView view;
 
     public GameController(Game game, GameView view) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert game != null;
+        assert view != null;
+
+        this.game = game;
+        this.view = view;
+        view.setListener(this);
     }
 
     public void start() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        view.showBoard(game.getBoard());
+        view.showTurn(game.getTurn());
     }
 
     @Override
