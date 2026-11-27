@@ -22,9 +22,17 @@ package "com.go.model" {
 
   class Rules {
     - boardHistory : List<String>
-    + Rules(board : Board)
-    + apply(pos : Position, color : Color) : void
+    + Rules(initialBoard : Board)
+    + apply(board : Board, pos : Position, color : Color) : Board
   }
+
+  note right of Rules
+    apply() no modifica el tauler rebut:
+    retorna el tauler nou (amb captures)
+    o llança IlegalMoveException si la jugada
+    és il·legal (casella ocupada, suïcidi o ko).
+    boardHistory guarda els hash per detectar el ko.
+  end note
 
   class IlegalMoveException {
     + IlegalMoveException(message : String)
@@ -102,11 +110,11 @@ ChineseScoring --|> Scoring
 JapaneseScoring --|> Scoring
 
 Game --> "1" Rules : rules
-Game --> "1" Board : board
+Game --> "1" Board : board (tauler actual)
 Game --> "1" Color : turn
 Game --> "0..1" Color : winner
 
-Rules --> "1" Board : board
+Rules ..> Board : usa
 Rules ..> Position
 Rules ..> Color
 Rules ..> IlegalMoveException : lanza
