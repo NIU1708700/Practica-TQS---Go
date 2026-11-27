@@ -80,5 +80,74 @@ class ChineseScoringTest {
             assertEquals(2.0, score.get(B), DELTA);
             assertEquals(2.0 + KOMI, score.get(W), DELTA);
         }
+
+        @Test
+        void territorySurroundedByBlack_countsForBlack() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {E, B, E},
+                    {E, B, E},
+                    {E, B, E}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(3.0 + 6.0, score.get(B), DELTA);
+            assertEquals(KOMI, score.get(W), DELTA);
+        }
+
+        @Test
+        void territorySurroundedByWhite_countsForWhite() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {W, W, W},
+                    {E, E, E},
+                    {E, E, E}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(0.0, score.get(B), DELTA);
+            assertEquals(3.0 + 6.0 + KOMI, score.get(W), DELTA);
+        }
+
+        @Test
+        void territoryTouchingBothColors_countsForNobody() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {B, E, W},
+                    {B, E, W},
+                    {B, E, W}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(3.0, score.get(B), DELTA);
+            assertEquals(3.0 + KOMI, score.get(W), DELTA);
+        }
+
+        @Test
+        void singlePointEye_countsAsOne() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {B, B, B},
+                    {B, E, B},
+                    {B, B, B}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(8.0 + 1.0, score.get(B), DELTA);
+        }
+
+        @Test
+        void severalRegions_areCountedSeparately() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {E, B, W},
+                    {B, B, W},
+                    {W, W, E}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(3.0 + 1.0, score.get(B), DELTA);
+            assertEquals(4.0 + 1.0 + KOMI, score.get(W), DELTA);
+        }
     }
 }
