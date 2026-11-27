@@ -6,6 +6,8 @@ import com.go.model.Position;
 import com.go.vista.GameListener;
 import com.go.vista.GameView;
 
+import java.util.Map;
+
 public class GameController implements GameListener {
     private final Game game;
     private final GameView view;
@@ -40,11 +42,29 @@ public class GameController implements GameListener {
 
     @Override
     public void onPass() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        try {
+            game.pass();
+        } catch (IllegalStateException e) {
+            view.showMessage(e.getMessage());
+            return;
+        }
+
+        if (game.isGameOver()) {
+            view.showGameOver(game.getWinner(), game.getScore());
+        } else {
+            view.showTurn(game.getTurn());
+        }
     }
 
+    // A resignation ends the game without counting points
     @Override
     public void onResign() {
-        throw new UnsupportedOperationException("Not implemented yet");
+        try {
+            game.resign();
+        } catch (IllegalStateException e) {
+            view.showMessage(e.getMessage());
+            return;
+        }
+        view.showGameOver(game.getWinner(), Map.of());
     }
 }
