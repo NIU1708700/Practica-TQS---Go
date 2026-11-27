@@ -10,7 +10,6 @@ public class Group {
     private final Set<Position> liberties;
 
     public Group(Color color, Set<Position> stones, Set<Position> liberties) {
-        assert color != null;
         assert stones != null && liberties != null;
 
         this.color = color;

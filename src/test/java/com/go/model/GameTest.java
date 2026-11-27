@@ -1,16 +1,26 @@
 package com.go.model;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import static org.mockito.ArgumentMatchers.any;
 import org.mockito.Mock;
+import static org.mockito.Mockito.atLeastOnce;
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -43,6 +53,35 @@ class GameTest {
         assertNull(game.getWinner());
     }
 
+    @Nested
+    @DisplayName("invariant()")
+    class Invariant {
+
+        // Caja blanca: invariant(), assert board != null a F (desde el constructor).
+        @Test
+        void nullBoard_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> new Game(rules, null));
+        }
+
+        // Caja blanca: invariant(), assert rules != null a F (desde el constructor).
+        @Test
+        void nullRules_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> new Game(null, board));
+        }
+
+        // Caja blanca: invariant(), assert board != null a F al final de play()
+        // (Rules incumple su contrato y devuelve un tablero null).
+        @Test
+        void rulesReturningNullBoard_throwsAssertionError() {
+            Position pos = new Position(3, 3);
+            when(rules.apply(board, pos, Color.Black)).thenReturn(null);
+
+            assertThrows(AssertionError.class, () -> game.play(pos));
+        }
+    }
+
+
+    
     @Nested
     @DisplayName("play(Position)")
     class Play {
@@ -136,6 +175,17 @@ class GameTest {
         }
     }
 
+    /*
+    * CAJA BLANCA – Game.pass()
+    * Decisiones: D1 gameOver | D2 consecutivePasses == 2 | D3 B > W | D4 W > B
+    * V(G) = 4 + 1 = 5 caminos independientes
+    *   P1: D1=T                    -> excepción
+    *   P2: D1=F, D2=F              -> primer pase, sigue la partida
+    *   P3: D1=F, D2=T, D3=T        -> gana Black
+    *   P4: D1=F, D2=T, D3=F, D4=T  -> gana White
+    *   P5: D1=F, D2=T, D3=F, D4=F  -> empate (valor límite B == W)
+    * Cobertura: sentencias, decisión, condición y caminos al 100 %. Sin bucles.
+    */
     @Nested
     @DisplayName("pass()")
     class Pass {
@@ -151,13 +201,30 @@ class GameTest {
         }
 
         @Test
-        void twoConsecutivePasses_finishesGame() {
+        void twoConsecutivePasses_finishesGameWinsWhite() {
             when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
-            game.play(new Position(3, 3));
             game.pass();
             game.pass();
             assertTrue(game.isGameOver());
             assertEquals(Color.White, game.getWinner());
+        }
+
+        @Test
+        void twoConsecutivePasses_finishesGameWinsBlack() {
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 23.5, Color.White, 18.0));
+            game.pass();
+            game.pass();
+            assertTrue(game.isGameOver());
+            assertEquals(Color.Black, game.getWinner());
+        }
+
+        @Test
+        void twoConsecutivePasses_finishesGameDraw() {
+            when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 18.0));
+            game.pass();
+            game.pass();
+            assertTrue(game.isGameOver());
+            assertNull(game.getWinner());
         }
 
         @Test
