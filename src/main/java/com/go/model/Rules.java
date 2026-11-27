@@ -35,6 +35,11 @@ public class Rules {
             }
         }
 
+        // Checked after the captures: a move that captures always gains a liberty
+        if (next.getGroupAt(pos).isCaptured()) {
+            throw new IlegalMoveException("Suicide is not allowed");
+        }
+
         return next;
     }
 
