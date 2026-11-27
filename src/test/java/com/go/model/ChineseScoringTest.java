@@ -7,7 +7,10 @@ import org.junit.jupiter.api.Test;
 
 import java.util.Map;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ChineseScoringTest {
 
@@ -148,6 +151,39 @@ class ChineseScoringTest {
 
             assertEquals(3.0 + 1.0, score.get(B), DELTA);
             assertEquals(4.0 + 1.0 + KOMI, score.get(W), DELTA);
+        }
+
+        @Test
+        void readsEveryIntersectionOfTheBoard() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {B, E, W},
+                    {E, E, E},
+                    {W, E, B}
+            });
+
+            scoring.calculate(board);
+
+            assertTrue(board.getGetCalls() >= 9);
+        }
+
+        @Test
+        void nullBoard_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> scoring.calculate(null));
+        }
+    }
+
+    @Nested
+    @DisplayName("ChineseScoring(double)")
+    class Constructor {
+
+        @Test
+        void negativeKomi_throwsAssertionError() {
+            assertThrows(AssertionError.class, () -> new ChineseScoring(-0.5));
+        }
+
+        @Test
+        void zeroKomi_isAllowed() {
+            assertDoesNotThrow(() -> new ChineseScoring(0));
         }
     }
 }
