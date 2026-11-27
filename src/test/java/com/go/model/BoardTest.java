@@ -325,6 +325,32 @@ public class BoardTest
 
             assertEquals(Optional.of(Color.White), copy.get(pos));
         }
+
+        // Loop testing: the loop over the rows runs once (1x1) and twice (2x2)
+        @Test
+        void oneByOneBoard_copyKeepsTheStone() {
+            Position only = new Position(0, 0);
+            Board original = new Board(1, scoring).place(only, Color.Black);
+
+            Board copy = original.copy();
+
+            assertEquals(1, copy.getSize());
+            assertEquals(Optional.of(Color.Black), copy.get(only));
+        }
+
+        @Test
+        void twoByTwoBoard_copyKeepsEveryRow() {
+            Board original = new Board(2, scoring)
+                    .place(new Position(0, 0), Color.Black)
+                    .place(new Position(1, 1), Color.White);
+
+            Board copy = original.copy();
+
+            assertEquals(Optional.of(Color.Black), copy.get(new Position(0, 0)));
+            assertEquals(Optional.of(Color.White), copy.get(new Position(1, 1)));
+            assertTrue(copy.get(new Position(1, 0)).isEmpty());
+            assertTrue(copy.get(new Position(0, 1)).isEmpty());
+        }
     }
 
     @Nested
@@ -913,6 +939,27 @@ public class BoardTest
 
             assertEquals(SIZE * SIZE, result.count(Color.White));
             assertEquals(0, result.count(Color.Black));
+        }
+
+        // Loop testing of the nested loops: 1x1 (one iteration each) and 2x2 (two each)
+        @Test
+        void oneByOneBoard_countsTheOnlyStone() {
+            Board result = new Board(1, scoring).place(new Position(0, 0), Color.Black);
+
+            assertEquals(1, result.count(Color.Black));
+            assertEquals(0, result.count(Color.White));
+        }
+
+        @Test
+        void twoByTwoBoard_countsStonesInEveryRowAndColumn() {
+            Board result = new Board(2, scoring)
+                    .place(new Position(0, 0), Color.Black)
+                    .place(new Position(1, 0), Color.White)
+                    .place(new Position(0, 1), Color.White)
+                    .place(new Position(1, 1), Color.Black);
+
+            assertEquals(2, result.count(Color.Black));
+            assertEquals(2, result.count(Color.White));
         }
 
         @Test
