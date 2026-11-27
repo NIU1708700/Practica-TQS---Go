@@ -10,7 +10,7 @@ public class Rules {
     }
 
     public Board apply(Board board, Position pos, Color color) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        return board.place(pos, color);
     }
 
 }
