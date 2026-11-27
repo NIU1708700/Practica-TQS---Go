@@ -282,6 +282,62 @@ class RulesTest {
             assertEquals(1, result.getCaptures(Color.Black));
         }
 
+        /*
+         * Classic ko shape (x = column, y = row):
+         *        x1 x2 x3 x4
+         *   y1    .  B  W  .
+         *   y2    B  W  .  W
+         *   y3    .  B  W  .
+         * Black at (3,2) captures white (2,2); white at (2,2) would recapture
+         * and repeat the starting position.
+         */
+        private Board koPosition() {
+            return board.place(new Position(2, 1), Color.Black)
+                    .place(new Position(1, 2), Color.Black)
+                    .place(new Position(2, 3), Color.Black)
+                    .place(new Position(3, 1), Color.White)
+                    .place(new Position(2, 2), Color.White)
+                    .place(new Position(4, 2), Color.White)
+                    .place(new Position(3, 3), Color.White);
+        }
+
+        @Test
+        void immediateRecapture_isKo() {
+            Board start = koPosition();
+            Rules koRules = new Rules(start);
+            Board afterCapture = koRules.apply(start, new Position(3, 2), Color.Black);
+
+            assertThrows(IlegalMoveException.class,
+                    () -> koRules.apply(afterCapture, new Position(2, 2), Color.White));
+        }
+
+        @Test
+        void ko_doesNotModifyBoard() {
+            Board start = koPosition();
+            Rules koRules = new Rules(start);
+            Board afterCapture = koRules.apply(start, new Position(3, 2), Color.Black);
+
+            assertThrows(IlegalMoveException.class,
+                    () -> koRules.apply(afterCapture, new Position(2, 2), Color.White));
+
+            assertEquals(Optional.of(Color.Black), afterCapture.get(new Position(3, 2)));
+            assertTrue(afterCapture.get(new Position(2, 2)).isEmpty());
+        }
+
+        @Test
+        void recaptureAfterPlayingElsewhere_isLegal() {
+            Board start = koPosition();
+            Rules koRules = new Rules(start);
+            Board b1 = koRules.apply(start, new Position(3, 2), Color.Black);
+            Board b2 = koRules.apply(b1, new Position(7, 7), Color.White);
+            Board b3 = koRules.apply(b2, new Position(7, 6), Color.Black);
+
+            Board result = koRules.apply(b3, new Position(2, 2), Color.White);
+
+            assertEquals(Optional.of(Color.White), result.get(new Position(2, 2)));
+            assertTrue(result.get(new Position(3, 2)).isEmpty());
+        }
+
         @Test
         void ownStonesNextToMove_areNotRemoved() {
             Position own = new Position(3, 3);
