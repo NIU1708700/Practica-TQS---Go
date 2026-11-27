@@ -9,6 +9,9 @@ public class ChineseScoring extends Scoring {
 
     @Override
     public Map<Color, Double> calculate(Board board) {
-        return Map.of(Color.Black, 0.0, Color.White, getKomi());
+        double black = board.count(Color.Black);
+        double white = board.count(Color.White) + getKomi();
+
+        return Map.of(Color.Black, black, Color.White, white);
     }
 }
