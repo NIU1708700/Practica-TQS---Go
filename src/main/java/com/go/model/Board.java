@@ -86,6 +86,10 @@ public class Board {
         return result;
     }
 
+    public Board removeGroup(Group group) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
     public boolean isInside(Position position) {
         assert position != null;
 
