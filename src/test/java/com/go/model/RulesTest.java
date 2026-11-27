@@ -168,6 +168,72 @@ class RulesTest {
         }
 
         @Test
+        void wholeGroup_isCaptured() {
+            Position w1 = new Position(3, 3);
+            Position w2 = new Position(4, 3);
+            Board before = board.place(w1, Color.White)
+                    .place(w2, Color.White)
+                    .place(new Position(2, 3), Color.Black)
+                    .place(new Position(5, 3), Color.Black)
+                    .place(new Position(3, 2), Color.Black)
+                    .place(new Position(4, 2), Color.Black)
+                    .place(new Position(3, 4), Color.Black);
+
+            Board result = rules.apply(before, new Position(4, 4), Color.Black);
+
+            assertTrue(result.get(w1).isEmpty());
+            assertTrue(result.get(w2).isEmpty());
+            assertEquals(2, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void groupTouchedTwiceByMove_isCountedOnce() {
+            // White L-shape; the move at (3,4) touches (3,3) and (4,4)
+            Board before = board.place(new Position(3, 3), Color.White)
+                    .place(new Position(4, 3), Color.White)
+                    .place(new Position(4, 4), Color.White)
+                    .place(new Position(2, 3), Color.Black)
+                    .place(new Position(3, 2), Color.Black)
+                    .place(new Position(4, 2), Color.Black)
+                    .place(new Position(5, 3), Color.Black)
+                    .place(new Position(5, 4), Color.Black)
+                    .place(new Position(4, 5), Color.Black);
+
+            Board result = rules.apply(before, new Position(3, 4), Color.Black);
+
+            assertEquals(0, result.count(Color.White));
+            assertEquals(3, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void twoGroups_areCapturedAtOnce() {
+            Board before = board.place(new Position(1, 0), Color.White)
+                    .place(new Position(0, 1), Color.White)
+                    .place(new Position(0, 0), Color.Black)
+                    .place(new Position(2, 0), Color.Black)
+                    .place(new Position(0, 2), Color.Black);
+
+            Board result = rules.apply(before, new Position(1, 1), Color.Black);
+
+            assertEquals(0, result.count(Color.White));
+            assertEquals(2, result.getCaptures(Color.Black));
+        }
+
+        @Test
+        void capture_addsToPreviousCaptures() {
+            Position white = new Position(3, 3);
+            Board before = board.updateCaptures(4, Color.Black)
+                    .place(white, Color.White)
+                    .place(new Position(2, 3), Color.Black)
+                    .place(new Position(4, 3), Color.Black)
+                    .place(new Position(3, 2), Color.Black);
+
+            Board result = rules.apply(before, new Position(3, 4), Color.Black);
+
+            assertEquals(5, result.getCaptures(Color.Black));
+        }
+
+        @Test
         void ownStonesNextToMove_areNotRemoved() {
             Position own = new Position(3, 3);
             Board before = board.place(own, Color.Black);
