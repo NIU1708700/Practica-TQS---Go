@@ -10,6 +10,17 @@ public class Rules {
     }
 
     public Board apply(Board board, Position pos, Color color) {
+        assert board != null;
+        assert pos != null;
+        assert color != null;
+
+        if (!board.isInside(pos)) {
+            throw new IlegalMoveException("Position outside the board");
+        }
+        if (board.get(pos).isPresent()) {
+            throw new IlegalMoveException("Position already occupied");
+        }
+
         return board.place(pos, color);
     }
 
