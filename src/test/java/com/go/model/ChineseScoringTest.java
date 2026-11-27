@@ -53,5 +53,32 @@ class ChineseScoringTest {
             assertEquals(0.0, score.get(B), DELTA);
             assertEquals(0.0, score.get(W), DELTA);
         }
+
+        @Test
+        void fullBoard_countsStonesOfEachColor() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {B, B, B},
+                    {B, W, W},
+                    {W, W, B}
+            });
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(5.0, score.get(B), DELTA);
+            assertEquals(4.0 + KOMI, score.get(W), DELTA);
+        }
+
+        @Test
+        void captures_areNotCounted() {
+            MockBoard board = new MockBoard(new Color[][]{
+                    {B, W},
+                    {W, B}
+            }, 3, 2);
+
+            Map<Color, Double> score = scoring.calculate(board);
+
+            assertEquals(2.0, score.get(B), DELTA);
+            assertEquals(2.0 + KOMI, score.get(W), DELTA);
+        }
     }
 }
