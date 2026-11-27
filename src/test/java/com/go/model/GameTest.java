@@ -190,6 +190,7 @@ class GameTest {
     @DisplayName("pass()")
     class Pass {
 
+        // Caja blanca: camino P2, D1=F, D2=F (primer pase, la partida sigue).
         @Test
         void onePass_switchesTurnAndGameContinues() {
             assertEquals(Color.Black, game.getTurn());
@@ -200,6 +201,7 @@ class GameTest {
             assertFalse(game.isGameOver());
         }
 
+        // Caja blanca: camino P4, D1=F, D2=T, D3=F, D4=T (gana White).
         @Test
         void twoConsecutivePasses_finishesGameWinsWhite() {
             when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
@@ -209,6 +211,7 @@ class GameTest {
             assertEquals(Color.White, game.getWinner());
         }
 
+        // Caja blanca: camino P3, D1=F, D2=T, D3=T (gana Black).
         @Test
         void twoConsecutivePasses_finishesGameWinsBlack() {
             when(board.calculateScore()).thenReturn(Map.of(Color.Black, 23.5, Color.White, 18.0));
@@ -218,6 +221,7 @@ class GameTest {
             assertEquals(Color.Black, game.getWinner());
         }
 
+        // Caja blanca: camino P5, D1=F, D2=T, D3=F, D4=F (empate, valor limite B == W).
         @Test
         void twoConsecutivePasses_finishesGameDraw() {
             when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 18.0));
@@ -227,6 +231,7 @@ class GameTest {
             assertNull(game.getWinner());
         }
 
+        // Caja blanca: camino P1, D1 (gameOver) = T, lanza la excepcion.
         @Test
         void gameFinished_throwsException() {
             when(board.calculateScore()).thenReturn(Map.of(Color.Black, 18.0, Color.White, 23.5));
