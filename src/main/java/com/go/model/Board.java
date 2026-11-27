@@ -87,7 +87,18 @@ public class Board {
     }
 
     public Board removeGroup(Group group) {
-        throw new UnsupportedOperationException("Not implemented yet");
+        assert group != null;
+
+        Board result = copy();
+        for (Position stone : group.getStones()) {
+            assert isInside(stone);
+            assert get(stone).equals(Optional.of(group.getColor()));
+
+            result.intersections[stone.getRow()][stone.getCol()] = null;
+        }
+
+        assert result.invariant();
+        return result;
     }
 
     public boolean isInside(Position position) {
