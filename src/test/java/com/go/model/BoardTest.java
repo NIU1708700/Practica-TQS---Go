@@ -1,4 +1,5 @@
 package com.go.model;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvFileSource;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
@@ -757,6 +760,37 @@ public class BoardTest
         void positionOutside_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(0, SIZE)));
+        }
+    }
+
+    /*
+     * Data driven tests of getNeighbors(): every row of getNeighbors.csv is a case
+     * (board size, position, expected number of neighbors and the expected neighbors as "x:y|x:y").
+     */
+    @Nested
+    @DisplayName("getNeighbors(Position) - data driven")
+    class GetNeighborsDataDriven {
+
+        private Set<Position> parse(String neighbors) {
+            Set<Position> positions = new HashSet<>();
+            if (neighbors == null) return positions;
+
+            for (String pair : neighbors.split("\\|")) {
+                String[] coords = pair.split(":");
+                positions.add(new Position(Integer.parseInt(coords[0]), Integer.parseInt(coords[1])));
+            }
+            return positions;
+        }
+
+        @ParameterizedTest(name = "size={0}, ({1},{2}) -> {3} neighbors")
+        @CsvFileSource(resources = "/getNeighbors.csv", numLinesToSkip = 1)
+        void getNeighbors_fromCsv(int size, int x, int y, int expectedCount, String expectedNeighbors) {
+            Board testBoard = new Board(size, scoring);
+
+            List<Position> neighbors = testBoard.getNeighbors(new Position(x, y));
+
+            assertEquals(expectedCount, neighbors.size());
+            assertEquals(parse(expectedNeighbors), new HashSet<>(neighbors));
         }
     }
 
