@@ -228,18 +228,4 @@ public class Board {
     public Map<Color, Double> calculateScore() {
         return scoring.calculate(this);
     }
-
-    public void setIntersections(Color[][] intersections) {
-        assert intersections != null;
-        assert intersections.length == size;
-        for (Color[] row : intersections) {
-            assert row != null && row.length == size;
-        }
-
-        for (int i = 0; i < size; i++) {
-            this.intersections[i] = intersections[i].clone();
-        }
-
-        assert invariant();
-    }
 }
