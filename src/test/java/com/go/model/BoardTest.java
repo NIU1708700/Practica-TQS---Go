@@ -523,6 +523,7 @@ public class BoardTest
             assertNotSame(original, result);
         }
 
+        // Bucles (simple, for de piedras): 1 iteracion. 0 iteraciones no factible (un Group nunca esta vacio).
         @Test
         void singleStoneGroup_isRemoved() {
             Position pos = new Position(3, 3);
@@ -533,6 +534,7 @@ public class BoardTest
             assertTrue(result.get(pos).isEmpty());
         }
 
+        // Bucles (simple, for de piedras): 2 iteraciones.
         @Test
         void twoStoneGroup_isFullyRemoved() {
             Position a = new Position(3, 3);
@@ -545,6 +547,7 @@ public class BoardTest
             assertTrue(result.get(b).isEmpty());
         }
 
+        // Bucles (simple, for de piedras): muchas iteraciones (9, una fila entera).
         @Test
         void groupFillingAWholeRow_isFullyRemoved() {
             Board original = board;
@@ -922,6 +925,7 @@ public class BoardTest
     @DisplayName("getGroupAt(Position)")
     class GetGroupAt {
 
+        // Bucles (anidado): exterior (while) 1 iteracion. 0 no factible (pending empieza con la piedra).
         @Test
         void singleStone_isGroupOfOne() {
             Position pos = new Position(4, 4);
@@ -941,6 +945,7 @@ public class BoardTest
             assertEquals(Color.White, result.getGroupAt(pos).getColor());
         }
 
+        // Bucles (anidado): exterior 1 iteracion, interior (for de vecinos) 4 iteraciones = maximo (centro).
         @Test
         void singleStoneInCenter_hasFourLiberties() {
             Position pos = new Position(4, 4);
@@ -964,6 +969,40 @@ public class BoardTest
             assertEquals(Set.of(new Position(1, 0), new Position(0, 1)), group.getLiberties());
         }
 
+        // Bucles (anidado): exterior 1 iteracion, interior 0 iteraciones (1x1 sin vecinos).
+        @Test
+        void singleStoneOnOneByOneBoard_hasNoLiberties() {
+            Board tiny = new Board(1, scoring).place(new Position(0, 0), Color.Black);
+
+            Group group = tiny.getGroupAt(new Position(0, 0));
+
+            assertEquals(1, group.size());
+            assertTrue(group.getLiberties().isEmpty());
+        }
+
+        // Bucles (anidado): exterior 1 iteracion, interior 3 iteraciones (borde).
+        @Test
+        void singleStoneOnEdge_hasThreeLiberties() {
+            Position edge = new Position(0, 4);
+            Board result = board.place(edge, Color.Black);
+
+            assertEquals(3, result.getGroupAt(edge).getLibertyCount());
+        }
+
+        // Bucles (anidado): exterior 2 iteraciones (grupo de 2 piedras).
+        @Test
+        void twoConnectedStones_formGroupOfTwo() {
+            Position a = new Position(4, 4);
+            Position b = new Position(5, 4);
+            Board result = board.place(a, Color.Black).place(b, Color.Black);
+
+            Group group = result.getGroupAt(a);
+
+            assertEquals(Set.of(a, b), group.getStones());
+            assertEquals(6, group.getLibertyCount());
+        }
+
+        // Bucles (anidado): exterior 3 iteraciones (varias).
         @Test
         void connectedStones_formOneGroup() {
             Board result = board.place(new Position(4, 3), Color.Black)
@@ -1039,6 +1078,7 @@ public class BoardTest
             ), group.getLiberties());
         }
 
+        // Bucles (anidado): exterior 5 iteraciones (muchas, forma irregular).
         @Test
         void irregularShape_isFullyFound() {
             // Snake: (2,2) -> (2,3) -> (3,3) -> (4,3) -> (4,4)
