@@ -8,10 +8,13 @@ import com.go.vista.GameView;
 
 import java.util.Map;
 
+// Connects the view with the model: receives the user's actions, calls Game
+// and tells the view what to show. It has no game logic of its own.
 public class GameController implements GameListener {
     private final Game game;
     private final GameView view;
 
+    // Registers itself as the listener of the view
     public GameController(Game game, GameView view) {
         assert game != null;
         assert view != null;
@@ -21,11 +24,13 @@ public class GameController implements GameListener {
         view.setListener(this);
     }
 
+    // Shows the initial board and the first turn
     public void start() {
         view.showBoard(game.getBoard());
         view.showTurn(game.getTurn());
     }
 
+    // Plays the move; if it is illegal (or the game is over) only the error message is shown
     @Override
     public void onMove(Position position) {
         assert position != null;
@@ -40,6 +45,7 @@ public class GameController implements GameListener {
         view.showTurn(game.getTurn());
     }
 
+    // After the second pass in a row the game ends and the result with the score is shown
     @Override
     public void onPass() {
         try {

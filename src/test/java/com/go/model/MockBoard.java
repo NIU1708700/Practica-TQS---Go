@@ -36,6 +36,7 @@ class MockBoard extends Board {
         this.captures.put(Color.White, whiteCaptures);
     }
 
+    // Reads the stone straight from the fixed matrix and counts the call
     @Override
     public Optional<Color> get(Position position) {
         assert position != null;
@@ -45,6 +46,7 @@ class MockBoard extends Board {
         return Optional.ofNullable(grid[position.getRow()][position.getCol()]);
     }
 
+    // Counts the stones of that color in the matrix
     @Override
     public int count(Color color) {
         int count = 0;
@@ -56,11 +58,13 @@ class MockBoard extends Board {
         return count;
     }
 
+    // Returns the captures given to the constructor
     @Override
     public int getCaptures(Color color) {
         return captures.get(color);
     }
 
+    // How many times get() has been called (to check that scoring reads the whole board)
     int getGetCalls() {
         return getCalls;
     }

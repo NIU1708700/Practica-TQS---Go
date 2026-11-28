@@ -31,8 +31,8 @@ class ChineseScoringTest {
     @DisplayName("calculate(Board)")
     class Calculate {
 
-        // Caja blanca: D1 (A=F,B=F) y (A=F,B=T); D2=F; D3=T y F; D4=F con 0 colores.
-        // Bucles: L2/L3 con 3 iteraciones; L4 con 9 (una sola region); L5 con 2, 3 y 4 vecinos.
+        // White box: D1 (A=F,B=F) and (A=F,B=T); D2=F; D3=T and F; D4=F with 0 colors.
+        // Loops: L2/L3 with 3 iterations; L4 with 9 (a single region); L5 with 2, 3 and 4 neighbors.
         @Test
         void emptyBoard_onlyWhiteHasKomi() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -47,8 +47,8 @@ class ChineseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D4=F con 0 colores.
-        // Bucles: L2/L3 con 1 iteracion; L4 con 1; L5 con 0 iteraciones (sin vecinos).
+        // White box: D4=F with 0 colors.
+        // Loops: L2/L3 with 1 iteration; L4 with 1; L5 with 0 iterations (no neighbors).
         @Test
         void oneByOneEmptyBoard_isNobodysTerritory() {
             MockBoard board = new MockBoard(new Color[][]{{E}});
@@ -59,8 +59,8 @@ class ChineseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D1 A=T (continue), no se entra a buscar ninguna region.
-        // Bucles: L2/L3 con 1 iteracion. calculate: la piedra cuenta en la puntuacion china.
+        // White box: D1 A=T (continue), no region is searched.
+        // Loops: L2/L3 with 1 iteration. calculate: the stone counts in Chinese scoring.
         @Test
         void oneByOneBoardWithStone_countsOnlyTheStone() {
             MockBoard board = new MockBoard(new Color[][]{{B}});
@@ -71,8 +71,8 @@ class ChineseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D4=T (Black).
-        // Bucles: L4 con 2 iteraciones (region de 2 casillas); L2/L3 con 2.
+        // White box: D4=T (Black).
+        // Loops: L4 with 2 iterations (region of 2 intersections); L2/L3 with 2.
         @Test
         void twoCellRegion_isCountedAsTwo() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -82,12 +82,12 @@ class ChineseScoringTest {
 
             Map<Color, Double> score = scoring.calculate(board);
 
-            assertEquals(2.0 + 2.0, score.get(B), DELTA);   // 2 piedras + 2 de territorio
+            assertEquals(2.0 + 2.0, score.get(B), DELTA);   // 2 stones + 2 of territory
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D4=F con 0 colores. calculate: valor limite komi = 0.
-        // Bucles: L2/L3 con 2 iteraciones; L4 con 4.
+        // White box: D4=F with 0 colors. calculate: boundary value komi = 0.
+        // Loops: L2/L3 with 2 iterations; L4 with 4.
         @Test
         void zeroKomi_emptyBoardIsATie() {
             ChineseScoring noKomi = new ChineseScoring(0);
@@ -99,8 +99,8 @@ class ChineseScoringTest {
             assertEquals(0.0, score.get(W), DELTA);
         }
 
-        // Caja blanca: D1 A=T en todas las casillas, L4 nunca se ejecuta (no hay vacios).
-        // calculate: cuenta las piedras de cada color.
+        // White box: D1 A=T on every intersection, L4 never runs (nothing empty).
+        // calculate: counts the stones of each color.
         @Test
         void fullBoard_countsStonesOfEachColor() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -115,8 +115,8 @@ class ChineseScoringTest {
             assertEquals(4.0 + KOMI, score.get(W), DELTA);
         }
 
-        // calculate: las capturas NO se suman en la puntuacion china.
-        // Bucles: L2/L3 con 2 iteraciones.
+        // calculate: captures are NOT added in Chinese scoring.
+        // Loops: L2/L3 with 2 iterations.
         @Test
         void captures_areNotCounted() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -130,8 +130,8 @@ class ChineseScoringTest {
             assertEquals(2.0 + KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D2=T y F; D4=T (Black) dos veces -> merge suma sobre un valor ya existente.
-        // Bucles: L4 con 3 iteraciones en cada region.
+        // White box: D2=T and F; D4=T (Black) twice -> merge adds to an existing value.
+        // Loops: L4 with 3 iterations in each region.
         @Test
         void territorySurroundedByBlack_countsForBlack() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -146,8 +146,8 @@ class ChineseScoringTest {
             assertEquals(KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D4=T (White).
-        // Bucles: L4 con 6 iteraciones.
+        // White box: D4=T (White).
+        // Loops: L4 with 6 iterations.
         @Test
         void territorySurroundedByWhite_countsForWhite() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -162,7 +162,7 @@ class ChineseScoringTest {
             assertEquals(3.0 + 6.0 + KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D4=F con 2 colores en el borde (region neutral).
+        // White box: D4=F with 2 colors on the border (neutral region).
         @Test
         void territoryTouchingBothColors_countsForNobody() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -177,8 +177,8 @@ class ChineseScoringTest {
             assertEquals(3.0 + KOMI, score.get(W), DELTA);
         }
 
-        // Caja blanca: D2=T en los 4 vecinos; D4=T.
-        // Bucles: L4 con 1 iteracion; L5 con 4 iteraciones (casilla central).
+        // White box: D2=T for the 4 neighbors; D4=T.
+        // Loops: L4 with 1 iteration; L5 with 4 iterations (center intersection).
         @Test
         void singlePointEye_countsAsOne() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -192,8 +192,8 @@ class ChineseScoringTest {
             assertEquals(8.0 + 1.0, score.get(B), DELTA);
         }
 
-        // Caja blanca: varias regiones en un mismo recorrido; D4=T para Black y para White.
-        // Bucles: L4 se ejecuta varias veces (una por region), cada una con 1 iteracion; L5 con 2 (esquinas).
+        // White box: several regions in the same scan; D4=T for Black and for White.
+        // Loops: L4 runs several times (once per region), each with 1 iteration; L5 with 2 (corners).
         @Test
         void severalRegions_areCountedSeparately() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -208,7 +208,7 @@ class ChineseScoringTest {
             assertEquals(4.0 + 1.0 + KOMI, score.get(W), DELTA);
         }
 
-        // Bucles: L2/L3 recorren las n*n casillas del tablero (aqui 9).
+        // Loops: L2/L3 go through the n*n intersections of the board (here 9).
         @Test
         void readsEveryIntersectionOfTheBoard() {
             MockBoard board = new MockBoard(new Color[][]{
@@ -222,7 +222,7 @@ class ChineseScoringTest {
             assertTrue(board.getGetCalls() >= 9);
         }
 
-        // Caja blanca: camino del assert board != null que falla (precondicion).
+        // White box: path where the assert board != null fails (precondition).
         @Test
         void nullBoard_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> scoring.calculate(null));
@@ -230,21 +230,21 @@ class ChineseScoringTest {
     }
 
     /*
-     * CAJA BLANCA - Scoring(double): una decision, assert komi >= 0.
+     * WHITE BOX - Scoring(double): one decision, assert komi >= 0.
      *   F -> negativeKomi_throwsAssertionError
-     *   T -> zeroKomi_isAllowed (valor limite komi = 0)
+     *   T -> zeroKomi_isAllowed (boundary value komi = 0)
      */
     @Nested
     @DisplayName("ChineseScoring(double)")
     class Constructor {
 
-        // Caja blanca: assert komi >= 0 a F.
+        // White box: assert komi >= 0 F.
         @Test
         void negativeKomi_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> new ChineseScoring(-0.5));
         }
 
-        // Caja blanca: assert komi >= 0 a T en el valor limite.
+        // White box: assert komi >= 0 T at the boundary value.
         @Test
         void zeroKomi_isAllowed() {
             assertDoesNotThrow(() -> new ChineseScoring(0));

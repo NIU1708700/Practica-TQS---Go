@@ -4,43 +4,44 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-// Mock object hecho a mano de Scoring.
-// - calculate() devuelve la puntuación que el test haya configurado con setResult().
-// - Guarda los boards con los que se ha llamado, para comprobar la delegación.
+// Hand-written mock object of Scoring.
+// - calculate() returns the score the test has set with setResult().
+// - It keeps the boards it has been called with, to check the delegation.
 public class ScoringMockObject extends Scoring {
 
-    // Valor por defecto: tablero vacío, solo White tiene komi (igual que en BoardTest).
+    // Default value: empty board, only White has komi (as in BoardTest).
     private Map<Color, Double> result = Map.of(Color.Black, 0.0, Color.White, 7.5);
     private final List<Board> calls = new ArrayList<>();
 
-    // El komi lo guarda Scoring; el mock no necesita su propia copia.
+    // The komi is kept by Scoring; the mock does not need its own copy.
     public ScoringMockObject(double komi) {
         super(komi);
     }
 
-    // Lo que devolverá calculate() a partir de ahora.
+    // What calculate() will return from now on.
     public void setResult(Map<Color, Double> result) {
         assert result != null;
         this.result = result;
     }
 
+    // It calculates nothing: it records the board received and returns the configured result.
     @Override
     public Map<Color, Double> calculate(Board board) {
         calls.add(board);
         return result;
     }
 
-    // Veces que se ha llamado a calculate().
+    // Number of times calculate() has been called.
     public int getCalls() {
         return calls.size();
     }
 
-    // Último board recibido (null si nunca se ha llamado).
+    // Last board received (null if it has never been called).
     public Board getLastBoard() {
         return calls.isEmpty() ? null : calls.get(calls.size() - 1);
     }
 
-    // true si alguna llamada recibió exactamente ese board (misma instancia).
+    // true if any call received exactly that board (same instance).
     public boolean wasCalledWith(Board board) {
         for (Board b : calls) {
             if (b == board) return true;

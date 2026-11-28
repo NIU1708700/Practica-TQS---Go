@@ -31,6 +31,7 @@ import static org.mockito.Mockito.when;
 @ExtendWith(MockitoExtension.class)
 class GameControllerTest {
 
+    // Mockito mocks of the Model; the view is a hand-written mock (MockView)
     @Mock
     private Game game;
     @Mock
@@ -49,16 +50,19 @@ class GameControllerTest {
     @DisplayName("GameController(Game, GameView)")
     class Constructor {
 
+        // The constructor registers itself as the view's listener (to receive the clicks).
         @Test
         void registersItselfAsTheViewListener() {
             assertSame(controller, view.getListener());
         }
 
+        // Invalid partition (contract): null game.
         @Test
         void nullGame_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> new GameController(null, view));
         }
 
+        // Invalid partition (contract): null view.
         @Test
         void nullView_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> new GameController(game, null));
@@ -69,6 +73,7 @@ class GameControllerTest {
     @DisplayName("start()")
     class Start {
 
+        // start() shows the initial board and the first turn.
         @Test
         void showsTheInitialBoardAndTurn() {
             when(game.getBoard()).thenReturn(board);
@@ -86,6 +91,7 @@ class GameControllerTest {
     @DisplayName("onMove(Position)")
     class OnMove {
 
+        // Valid move partition: the controller passes it to Game.
         @Test
         void validMove_isPlayedInTheGame() {
             Position pos = new Position(3, 3);
@@ -95,6 +101,7 @@ class GameControllerTest {
             verify(game).play(pos);
         }
 
+        // Valid move partition: the new board and the turn are shown, with no messages.
         @Test
         void validMove_showsNewBoardAndTurn() {
             Board next = mock(Board.class);
@@ -108,6 +115,7 @@ class GameControllerTest {
             assertTrue(view.getMessages().isEmpty());
         }
 
+        // Illegal move partition: the message from Rules is shown and the board is not redrawn.
         @Test
         void illegalMove_showsMessageAndKeepsBoard() {
             Position pos = new Position(3, 3);
@@ -119,6 +127,7 @@ class GameControllerTest {
             assertTrue(view.getBoards().isEmpty());
         }
 
+        // Game over partition: the message is shown and the board is not redrawn.
         @Test
         void moveAfterGameOver_showsMessage() {
             Position pos = new Position(3, 3);
@@ -130,6 +139,7 @@ class GameControllerTest {
             assertTrue(view.getBoards().isEmpty());
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> view.getListener().onMove(null));
@@ -140,6 +150,7 @@ class GameControllerTest {
     @DisplayName("onPass()")
     class OnPass {
 
+        // First pass (the game goes on): only the next turn is shown.
         @Test
         void firstPass_showsTheNextTurn() {
             when(game.isGameOver()).thenReturn(false);
@@ -152,6 +163,7 @@ class GameControllerTest {
             assertFalse(view.isGameOverShown());
         }
 
+        // Second pass (the game ends): the winner and the score are shown.
         @Test
         void secondPass_showsWinnerAndScore() {
             Map<Color, Double> score = Map.of(Color.Black, 10.0, Color.White, 15.5);
@@ -166,6 +178,7 @@ class GameControllerTest {
             assertEquals(score, view.getScore());
         }
 
+        // Second pass with a tie: game over with no winner (null).
         @Test
         void secondPass_tie_showsNoWinner() {
             Map<Color, Double> score = Map.of(Color.Black, 7.5, Color.White, 7.5);
@@ -179,6 +192,7 @@ class GameControllerTest {
             assertNull(view.getWinner());
         }
 
+        // Passing when the game is over: only the message is shown.
         @Test
         void passAfterGameOver_showsMessage() {
             doThrow(new IllegalStateException("Game is over.")).when(game).pass();
@@ -194,6 +208,7 @@ class GameControllerTest {
     @DisplayName("onResign()")
     class OnResign {
 
+        // Resigning: game over with the winner given by Game.
         @Test
         void resign_showsTheOtherPlayerAsWinner() {
             when(game.getWinner()).thenReturn(Color.Black);
@@ -205,6 +220,7 @@ class GameControllerTest {
             assertEquals(Color.Black, view.getWinner());
         }
 
+        // Resigning does not calculate the score (it is shown empty).
         @Test
         void resign_doesNotCalculateTheScore() {
             when(game.getWinner()).thenReturn(Color.Black);
@@ -215,6 +231,7 @@ class GameControllerTest {
             assertTrue(view.getScore().isEmpty());
         }
 
+        // Resigning when the game is over: only the message is shown.
         @Test
         void resignAfterGameOver_showsMessage() {
             doThrow(new IllegalStateException("Game is over.")).when(game).resign();

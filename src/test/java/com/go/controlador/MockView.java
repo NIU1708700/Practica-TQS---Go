@@ -24,6 +24,7 @@ class MockView implements GameView {
     private Color winner;
     private Map<Color, Double> score;
 
+    // The show* methods do not draw anything: they only store what they receive
     @Override
     public void setListener(GameListener listener) {
         this.listener = listener;
@@ -51,6 +52,7 @@ class MockView implements GameView {
         this.score = score;
     }
 
+    // Getters used by the tests. getListener() lets them simulate the user's actions.
     GameListener getListener() {
         return listener;
     }

@@ -24,6 +24,7 @@ class BoardPanel extends JPanel {
     private GameListener listener;
     private boolean enabled = true;
 
+    // Bigger boards get smaller cells so the window keeps a reasonable size
     BoardPanel(int size) {
         this.cell = size <= 9 ? 50 : size <= 13 ? 40 : 30;
         int side = 2 * MARGIN + (size - 1) * cell;
@@ -38,6 +39,7 @@ class BoardPanel extends JPanel {
         });
     }
 
+    // Changes the board to draw and repaints it
     void setBoard(Board board) {
         this.board = board;
         repaint();
@@ -47,6 +49,7 @@ class BoardPanel extends JPanel {
         this.listener = listener;
     }
 
+    // false when the game is over: clicks are ignored from then on
     void setPlayable(boolean playable) {
         this.enabled = playable;
     }
@@ -62,6 +65,7 @@ class BoardPanel extends JPanel {
         listener.onMove(new Position(col, row));
     }
 
+    // Draws the grid lines and then a circle for every stone on the board
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);
