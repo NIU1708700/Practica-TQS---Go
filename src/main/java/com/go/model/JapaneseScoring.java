@@ -2,6 +2,7 @@ package com.go.model;
 
 import java.util.Map;
 
+// Japanese rules (territory scoring): what counts is the territory and the prisoners taken
 public class JapaneseScoring extends Scoring {
     public JapaneseScoring(double komi) {
         super(komi);

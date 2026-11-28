@@ -36,8 +36,8 @@ class RulesTest {
     @DisplayName("apply(Board, Position, Color)")
     class Apply {
 
-        // Caja blanca: camino P3 (jugada valida sin vecinos), D1=F, D2=F, D3 A=F, D5=F, D6=F.
-        // Bucles: L1 con 4 iteraciones (n = maximo, casilla central).
+        // White box: path P3 (valid move with no neighbors), D1=F, D2=F, D3 A=F, D5=F, D6=F.
+        // Loops: L1 with 4 iterations (n = maximum, center intersection).
         @Test
         void validMove_placesStone() {
             Position pos = new Position(3, 3);
@@ -47,7 +47,7 @@ class RulesTest {
             assertEquals(Optional.of(Color.Black), result.get(pos));
         }
 
-        // Caja blanca: camino P3; comprueba que se devuelve un tablero nuevo.
+        // White box: path P3; checks that a new board is returned.
         @Test
         void validMove_returnsNewBoard() {
             Board result = rules.apply(board, new Position(3, 3), Color.White);
@@ -55,7 +55,7 @@ class RulesTest {
             assertNotSame(board, result);
         }
 
-        // Caja blanca: camino P3; comprueba que el tablero original no cambia.
+        // White box: path P3; checks that the original board does not change.
         @Test
         void validMove_doesNotModifyOriginalBoard() {
             Position pos = new Position(3, 3);
@@ -65,7 +65,7 @@ class RulesTest {
             assertTrue(board.get(pos).isEmpty());
         }
 
-        // Caja blanca: camino P3 con D4 sin ejecutarse, las capturas no cambian.
+        // White box: path P3 with D4 never executed, the captures do not change.
         @Test
         void validMove_doesNotChangeCaptures() {
             Board result = rules.apply(board, new Position(3, 3), Color.Black);
@@ -74,7 +74,7 @@ class RulesTest {
             assertEquals(0, result.getCaptures(Color.White));
         }
 
-        // Caja blanca: camino P1, D1 (!isInside) = T, por columna y por fila.
+        // White box: path P1, D1 (!isInside) = T, by column and by row.
         @Test
         void positionOutsideBoard_isIllegal() {
             assertThrows(IlegalMoveException.class,
@@ -83,8 +83,8 @@ class RulesTest {
                     () -> rules.apply(board, new Position(0, SIZE), Color.Black));
         }
 
-        // Caja blanca: D1=F en el valor limite (ultima casilla dentro).
-        // Bucles: L1 con 2 iteraciones (esquina).
+        // White box: D1=F at the boundary value (last intersection inside).
+        // Loops: L1 with 2 iterations (corner).
         @Test
         void lastPositionInsideBoard_isLegal() {
             Position corner = new Position(SIZE - 1, SIZE - 1);
@@ -94,7 +94,7 @@ class RulesTest {
             assertEquals(Optional.of(Color.Black), result.get(corner));
         }
 
-        // Caja blanca: camino P2, D2 (ocupada) = T por una piedra del mismo color.
+        // White box: path P2, D2 (occupied) = T by a stone of the same color.
         @Test
         void occupiedBySameColor_isIllegal() {
             Position pos = new Position(3, 3);
@@ -103,7 +103,7 @@ class RulesTest {
             assertThrows(IlegalMoveException.class, () -> rules.apply(occupied, pos, Color.Black));
         }
 
-        // Caja blanca: camino P2, D2 (ocupada) = T por una piedra del rival.
+        // White box: path P2, D2 (occupied) = T by an opponent's stone.
         @Test
         void occupiedByOpponent_isIllegal() {
             Position pos = new Position(3, 3);
@@ -112,7 +112,7 @@ class RulesTest {
             assertThrows(IlegalMoveException.class, () -> rules.apply(occupied, pos, Color.Black));
         }
 
-        // Caja blanca: camino P2; la excepcion sale antes de modificar el tablero.
+        // White box: path P2; the exception is thrown before the board is modified.
         @Test
         void illegalMove_doesNotModifyBoard() {
             Position pos = new Position(3, 3);
@@ -123,27 +123,27 @@ class RulesTest {
             assertEquals(Optional.of(Color.White), occupied.get(pos));
         }
 
-        // Caja blanca: assert board != null a F (precondicion).
+        // White box: assert board != null F (precondition).
         @Test
         void nullBoard_throwsAssertionError() {
             assertThrows(AssertionError.class,
                     () -> rules.apply(null, new Position(3, 3), Color.Black));
         }
 
-        // Caja blanca: assert pos != null a F (precondicion).
+        // White box: assert pos != null F (precondition).
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> rules.apply(board, null, Color.Black));
         }
 
-        // Caja blanca: assert color != null a F (precondicion).
+        // White box: assert color != null F (precondition).
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> rules.apply(board, new Position(3, 3), null));
         }
 
-        // Caja blanca: camino P6, D3 A=T y B=T (vecino enemigo), D4 (capturado) = T.
-        // Bucles: L1 con 4 iteraciones.
+        // White box: path P6, D3 A=T and B=T (enemy neighbor), D4 (captured) = T.
+        // Loops: L1 with 4 iterations.
         @Test
         void surroundedStone_isCaptured() {
             Position white = new Position(3, 3);
@@ -159,8 +159,8 @@ class RulesTest {
             assertEquals(0, result.getCaptures(Color.White));
         }
 
-        // Caja blanca: D4=T. La jugada en (0,1) esta en el borde.
-        // Bucles: L1 con 3 iteraciones (n-1).
+        // White box: D4=T. The move at (0,1) is on the edge.
+        // Loops: L1 with 3 iterations (n-1).
         @Test
         void stoneInCorner_isCapturedWithTwoStones() {
             Position corner = new Position(0, 0);
@@ -173,7 +173,7 @@ class RulesTest {
             assertEquals(1, result.getCaptures(Color.White));
         }
 
-        // Caja blanca: camino P5, D3 A=T y B=T (vecino enemigo), D4 (capturado) = F.
+        // White box: path P5, D3 A=T and B=T (enemy neighbor), D4 (captured) = F.
         @Test
         void stoneWithLibertiesLeft_isNotCaptured() {
             Position white = new Position(3, 3);
@@ -186,7 +186,7 @@ class RulesTest {
             assertEquals(0, result.getCaptures(Color.Black));
         }
 
-        // Caja blanca: D4=T con un grupo de 2 piedras (se suma group.size()).
+        // White box: D4=T with a group of 2 stones (group.size() is added).
         @Test
         void wholeGroup_isCaptured() {
             Position w1 = new Position(3, 3);
@@ -206,8 +206,8 @@ class RulesTest {
             assertEquals(2, result.getCaptures(Color.Black));
         }
 
-        // Caja blanca: D3 A=F en una iteracion posterior (el grupo ya se retiro por otro vecino).
-        // Bucles: L1 con 4 iteraciones; next se actualiza dentro del bucle.
+        // White box: D3 A=F in a later iteration (the group was already removed through another neighbor).
+        // Loops: L1 with 4 iterations; next is updated inside the loop.
         @Test
         void groupTouchedTwiceByMove_isCountedOnce() {
             // White L-shape; the move at (3,4) touches (3,3) and (4,4)
@@ -227,8 +227,8 @@ class RulesTest {
             assertEquals(3, result.getCaptures(Color.Black));
         }
 
-        // Caja blanca: D4=T en dos iteraciones distintas (dos grupos capturados a la vez).
-        // Bucles: L1 con 4 iteraciones, varias con captura.
+        // White box: D4=T in two different iterations (two groups captured at once).
+        // Loops: L1 with 4 iterations, several with a capture.
         @Test
         void twoGroups_areCapturedAtOnce() {
             Board before = board.place(new Position(1, 0), Color.White)
@@ -243,7 +243,7 @@ class RulesTest {
             assertEquals(2, result.getCaptures(Color.Black));
         }
 
-        // Caja blanca: D4=T; updateCaptures suma sobre las capturas que ya habia.
+        // White box: D4=T; updateCaptures adds to the captures that were already there.
         @Test
         void capture_addsToPreviousCaptures() {
             Position white = new Position(3, 3);
@@ -258,8 +258,8 @@ class RulesTest {
             assertEquals(5, result.getCaptures(Color.Black));
         }
 
-        // Caja blanca: camino P7, D5 (suicidio) = T con una piedra sola.
-        // Bucles: L1 con 2 iteraciones (esquina).
+        // White box: path P7, D5 (suicide) = T with a single stone.
+        // Loops: L1 with 2 iterations (corner).
         @Test
         void singleStoneSuicide_isIllegal() {
             Board before = board.place(new Position(1, 0), Color.Black)
@@ -269,8 +269,8 @@ class RulesTest {
                     () -> rules.apply(before, new Position(0, 0), Color.White));
         }
 
-        // Caja blanca: D5 (suicidio) = T con un grupo; D3 A=T, B=F (vecino propio).
-        // Bucles: L1 con 3 iteraciones (borde).
+        // White box: D5 (suicide) = T with a group; D3 A=T, B=F (own neighbor).
+        // Loops: L1 with 3 iterations (edge).
         @Test
         void groupSuicide_isIllegal() {
             // White (0,0) + (1,0) would be left without liberties
@@ -283,7 +283,7 @@ class RulesTest {
                     () -> rules.apply(before, new Position(1, 0), Color.White));
         }
 
-        // Caja blanca: camino P7; la excepcion por suicidio no modifica el tablero.
+        // White box: path P7; the suicide exception does not modify the board.
         @Test
         void suicide_doesNotModifyBoard() {
             Position corner = new Position(0, 0);
@@ -295,8 +295,8 @@ class RulesTest {
             assertTrue(before.get(corner).isEmpty());
         }
 
-        // Caja blanca: camino P8, D4=T y por eso D5=F (sin la captura seria suicidio).
-        // Bucles: L1 con 2 iteraciones (esquina).
+        // White box: path P8, D4=T and therefore D5=F (without the capture it would be suicide).
+        // Loops: L1 with 2 iterations (corner).
         @Test
         void moveWithoutLibertiesThatCaptures_isLegal() {
             // Black (0,0) has no liberties until it captures white (1,0)
@@ -333,7 +333,7 @@ class RulesTest {
                     .place(new Position(3, 3), Color.White);
         }
 
-        // Caja blanca: camino P9, D6 (ko, posicion repetida) = T.
+        // White box: path P9, D6 (ko, repeated position) = T.
         @Test
         void immediateRecapture_isKo() {
             Board start = koPosition();
@@ -344,7 +344,7 @@ class RulesTest {
                     () -> koRules.apply(afterCapture, new Position(2, 2), Color.White));
         }
 
-        // Caja blanca: camino P9; la excepcion por ko no modifica el tablero.
+        // White box: path P9; the ko exception does not modify the board.
         @Test
         void ko_doesNotModifyBoard() {
             Board start = koPosition();
@@ -358,7 +358,7 @@ class RulesTest {
             assertTrue(afterCapture.get(new Position(2, 2)).isEmpty());
         }
 
-        // Caja blanca: D6 (ko) = F con historial; la misma recaptura es legal si la posicion ya no se repite.
+        // White box: D6 (ko) = F with history; the same recapture is legal if the position no longer repeats.
         @Test
         void recaptureAfterPlayingElsewhere_isLegal() {
             Board start = koPosition();
@@ -373,7 +373,7 @@ class RulesTest {
             assertTrue(result.get(new Position(3, 2)).isEmpty());
         }
 
-        // Caja blanca: camino P4, D3 A=T y B=F (vecino del mismo color, no se mira si esta capturado).
+        // White box: path P4, D3 A=T and B=F (neighbor of the same color, its capture is not checked).
         @Test
         void ownStonesNextToMove_areNotRemoved() {
             Position own = new Position(3, 3);
@@ -384,8 +384,8 @@ class RulesTest {
             assertEquals(Optional.of(Color.Black), result.get(own));
         }
 
-        // Bucles: L1 con 0 iteraciones (un tablero 1x1 no tiene vecinos).
-        // Caja blanca: D5 (suicidio) = T, en un 1x1 toda jugada se queda sin libertades.
+        // Loops: L1 with 0 iterations (a 1x1 board has no neighbors).
+        // White box: D5 (suicide) = T, on a 1x1 board every move is left without liberties.
         @Test
         void oneByOneBoard_noNeighbors_isSuicide() {
             Board tiny = new Board(1, scoring);

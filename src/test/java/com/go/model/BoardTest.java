@@ -27,6 +27,7 @@ public class BoardTest
 {
     private static final int SIZE = 9;
 
+    // Hand-written mock of Scoring: Board only delegates to it, no real scoring is needed
     private ScoringMockObject scoring;
 
     private Board board;
@@ -37,6 +38,8 @@ public class BoardTest
         board = new Board(SIZE, scoring);
     }
 
+    // Constructor: size <= 0 invalid (boundary value 0 and negatives), 1 valid (boundary), 2 and 5 valid;
+    // null scoring invalid.
     @Test
     public void Board()
     {
@@ -58,6 +61,7 @@ public class BoardTest
     @DisplayName("get(Position)")
     class Get {
 
+        // Initial value: a new board has every intersection empty.
         @Test
         void newBoard_everyPositionIsEmpty() {
             for (int x = 0; x < SIZE; x++) {
@@ -67,6 +71,7 @@ public class BoardTest
             }
         }
 
+        // Boundary values: the four corners (0 and SIZE-1) are inside.
         @Test
         void corners_areInsideAndDoNotThrow() {
             assertDoesNotThrow(() -> board.get(new Position(0, 0)));
@@ -75,6 +80,7 @@ public class BoardTest
             assertDoesNotThrow(() -> board.get(new Position(SIZE - 1, SIZE - 1)));
         }
 
+        // Partition: an occupied intersection returns the color of its stone.
         @Test
         void placedStone_returnsItsColor() {
             Position pos = new Position(3, 3);
@@ -84,11 +90,13 @@ public class BoardTest
             assertEquals(Optional.of(Color.Black), result.get(pos));
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.get(null));
         }
 
+        // Invalid boundary value: coordinate equal to SIZE (just outside), in column, row and both.
         @Test
         void coordinatesEqualToSize_throwAssertionError() {
             assertThrows(AssertionError.class, () -> board.get(new Position(SIZE, 0)));
@@ -101,6 +109,7 @@ public class BoardTest
     @DisplayName("place(Position, Color)")
     class Place {
 
+        // Immutability: place() returns a new board.
         @Test
         void returnsNewBoard() {
             Board result = board.place(new Position(3, 3), Color.Black);
@@ -109,6 +118,7 @@ public class BoardTest
             assertNotSame(board, result);
         }
 
+        // Empty intersection partition: the stone is left at the position.
         @Test
         void newBoard_hasStoneAtPosition() {
             Position pos = new Position(3, 3);
@@ -118,6 +128,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), result.get(pos));
         }
 
+        // Immutability: the original board does not change.
         @Test
         void originalBoard_isNotModified() {
             Position pos = new Position(3, 3);
@@ -127,6 +138,7 @@ public class BoardTest
             assertTrue(board.get(pos).isEmpty());
         }
 
+        // The new board keeps the size.
         @Test
         void newBoard_keepsSize() {
             Board result = board.place(new Position(3, 3), Color.Black);
@@ -134,6 +146,7 @@ public class BoardTest
             assertEquals(SIZE, result.getSize());
         }
 
+        // Only the played intersection changes; the rest stays empty.
         @Test
         void otherPositions_remainEmpty() {
             Position pos = new Position(3, 3);
@@ -148,6 +161,7 @@ public class BoardTest
             }
         }
 
+        // Previous stones are kept when another one is placed.
         @Test
         void previousStones_areKept() {
             Position first = new Position(3, 3);
@@ -159,6 +173,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), result.get(second));
         }
 
+        // Occupied intersection partition: place() overwrites (the rules are checked in Rules, not here).
         @Test
         void occupiedPosition_isOverwritten() {
             Position pos = new Position(3, 3);
@@ -168,6 +183,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), result.get(pos));
         }
 
+        // place() does not capture: that is done by Rules.apply.
         @Test
         void surroundedStone_isNotCaptured() {
             Position corner = new Position(0, 0);
@@ -179,6 +195,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.Black), result.get(corner));
         }
 
+        // Boundary values: stones can be placed on the four corners.
         @Test
         void corners_canBePlaced() {
             Position[] corners = {
@@ -192,16 +209,19 @@ public class BoardTest
             }
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.place(null, Color.Black));
         }
 
+        // Invalid partition (contract): null color.
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.place(new Position(3, 3), null));
         }
 
+        // Invalid boundary value: coordinate equal to SIZE (just outside).
         @Test
         void coordinatesEqualToSize_throwAssertionError() {
             assertThrows(AssertionError.class, () -> board.place(new Position(SIZE, 0), Color.Black));
@@ -237,6 +257,7 @@ public class BoardTest
             };
         }
 
+        // Pairwise + data driven: each CSV row is a combination of size, zone, color and cell state.
         @ParameterizedTest(name = "#{0}: size={1}, zone={2}, color={3}, cell={4}")
         @CsvFileSource(resources = "/place_pairwise.csv", numLinesToSkip = 1)
         void place_pairwise(int id, int size, String zone, Color color, String cell) {
@@ -260,6 +281,7 @@ public class BoardTest
     @DisplayName("copy()")
     class Copy {
 
+        // copy() returns another instance.
         @Test
         void returnsNewInstance() {
             Board copy = board.copy();
@@ -268,6 +290,7 @@ public class BoardTest
             assertNotSame(board, copy);
         }
 
+        // Keeps the size, with two different sizes (9 and 5).
         @Test
         void keepsSize() {
             Board small = new Board(5, scoring);
@@ -276,6 +299,7 @@ public class BoardTest
             assertEquals(5, small.copy().getSize());
         }
 
+        // Empty board partition: the copy is empty too.
         @Test
         void emptyBoard_copyIsEmpty() {
             Board copy = board.copy();
@@ -287,6 +311,7 @@ public class BoardTest
             }
         }
 
+        // Board with stones partition: the copy has the same ones in every intersection.
         @Test
         void copy_hasSameStones() {
             Position black = new Position(2, 5);
@@ -303,6 +328,7 @@ public class BoardTest
             }
         }
 
+        // Deep copy: changing the copy does not affect the original.
         @Test
         void placingOnCopy_doesNotAffectOriginal() {
             Position existing = new Position(3, 3);
@@ -316,6 +342,7 @@ public class BoardTest
             assertTrue(original.get(added).isEmpty());
         }
 
+        // Copying a copy keeps the stones (also a corner, boundary value).
         @Test
         void copyOfCopy_hasSameStones() {
             Position pos = new Position(0, 8);
@@ -326,7 +353,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), copy.get(pos));
         }
 
-        // Loop testing: the loop over the rows runs once (1x1) and twice (2x2)
+        // Loop testing (simple, loop over the rows in copy()): 1 iteration (1x1 board).
         @Test
         void oneByOneBoard_copyKeepsTheStone() {
             Position only = new Position(0, 0);
@@ -338,6 +365,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.Black), copy.get(only));
         }
 
+        // Loop testing (simple, loop over the rows in copy()): 2 iterations (2x2 board).
         @Test
         void twoByTwoBoard_copyKeepsEveryRow() {
             Board original = new Board(2, scoring)
@@ -357,6 +385,7 @@ public class BoardTest
     @DisplayName("isInside(Position)")
     class IsInside {
 
+        // Inside partition: every intersection from 0 to SIZE-1 is inside.
         @Test
         void everyPositionOnBoard_isInside() {
             for (int x = 0; x < SIZE; x++) {
@@ -366,6 +395,7 @@ public class BoardTest
             }
         }
 
+        // Valid boundary values: the four corners.
         @Test
         void corners_areInside() {
             assertTrue(board.isInside(new Position(0, 0)));
@@ -374,6 +404,7 @@ public class BoardTest
             assertTrue(board.isInside(new Position(SIZE - 1, SIZE - 1)));
         }
 
+        // Invalid boundary values: coordinates equal to SIZE.
         @Test
         void coordinatesEqualToSize_areOutside() {
             assertFalse(board.isInside(new Position(SIZE, 0)));
@@ -381,6 +412,7 @@ public class BoardTest
             assertFalse(board.isInside(new Position(SIZE, SIZE)));
         }
 
+        // White box: row < size and col < size, each condition F on its own.
         @Test
         void oneCoordinateOutside_isOutside() {
             assertFalse(board.isInside(new Position(SIZE - 1, SIZE)));
@@ -389,6 +421,7 @@ public class BoardTest
             assertFalse(board.isInside(new Position(0, SIZE)));
         }
 
+        // The result depends on the board size (the same position is inside 9x9 and outside 5x5).
         @Test
         void dependsOnBoardSize() {
             Board small = new Board(5, scoring);
@@ -398,6 +431,7 @@ public class BoardTest
             assertFalse(small.isInside(pos));
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.isInside(null));
@@ -408,6 +442,7 @@ public class BoardTest
     @DisplayName("remove(Position)")
     class Remove {
 
+        // Immutability: remove() returns a new board.
         @Test
         void returnsNewBoard() {
             Board original = board.place(new Position(3, 3), Color.Black);
@@ -418,6 +453,7 @@ public class BoardTest
             assertNotSame(original, result);
         }
 
+        // Occupied intersection partition: it becomes empty.
         @Test
         void newBoard_positionIsEmpty() {
             Position pos = new Position(3, 3);
@@ -428,6 +464,7 @@ public class BoardTest
             assertTrue(result.get(pos).isEmpty());
         }
 
+        // Immutability: the original board does not change.
         @Test
         void originalBoard_isNotModified() {
             Position pos = new Position(3, 3);
@@ -438,6 +475,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), original.get(pos));
         }
 
+        // The new board keeps the size.
         @Test
         void newBoard_keepsSize() {
             Board original = board.place(new Position(3, 3), Color.Black);
@@ -447,6 +485,7 @@ public class BoardTest
             assertEquals(SIZE, result.getSize());
         }
 
+        // Only the given stone is removed; the others are kept.
         @Test
         void otherStones_areKept() {
             Position removed = new Position(3, 3);
@@ -462,6 +501,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), result.get(white));
         }
 
+        // Empty intersection partition: it does not fail and stays empty.
         @Test
         void emptyPosition_staysEmpty() {
             Position pos = new Position(3, 3);
@@ -471,6 +511,7 @@ public class BoardTest
             assertTrue(result.get(pos).isEmpty());
         }
 
+        // place + remove leaves the board as it was (empty).
         @Test
         void placeThenRemove_leavesBoardEmpty() {
             Position pos = new Position(3, 3);
@@ -484,6 +525,7 @@ public class BoardTest
             }
         }
 
+        // Boundary values: stones can be removed from the four corners.
         @Test
         void corners_canBeRemoved() {
             Position[] corners = {
@@ -497,6 +539,7 @@ public class BoardTest
             }
         }
 
+        // Removing a stone with remove() does not count as a capture.
         @Test
         void removedStone_isNotCounted_asCapture() {
             Position pos = new Position(3, 3);
@@ -508,6 +551,7 @@ public class BoardTest
             assertEquals(0, result.getCaptures(Color.White));
         }
 
+        // The captures that were already there do not change.
         @Test
         void existingCaptures_areUnchanged() {
             Position pos = new Position(3, 3);
@@ -521,11 +565,13 @@ public class BoardTest
             assertEquals(1, result.getCaptures(Color.White));
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.remove(null));
         }
 
+        // Invalid boundary value: coordinate equal to SIZE (just outside).
         @Test
         void coordinatesEqualToSize_throwAssertionError() {
             assertThrows(AssertionError.class, () -> board.remove(new Position(SIZE, 0)));
@@ -538,6 +584,7 @@ public class BoardTest
     @DisplayName("removeGroup(Group)")
     class RemoveGroup {
 
+        // Immutability: removeGroup() returns a new board.
         @Test
         void returnsNewBoard() {
             Position pos = new Position(3, 3);
@@ -549,7 +596,7 @@ public class BoardTest
             assertNotSame(original, result);
         }
 
-        // Bucles (simple, for de piedras): 1 iteracion. 0 iteraciones no factible (un Group nunca esta vacio).
+        // Loops (simple, for over the stones): 1 iteration. 0 iterations not feasible (a Group is never empty).
         @Test
         void singleStoneGroup_isRemoved() {
             Position pos = new Position(3, 3);
@@ -560,7 +607,7 @@ public class BoardTest
             assertTrue(result.get(pos).isEmpty());
         }
 
-        // Bucles (simple, for de piedras): 2 iteraciones.
+        // Loops (simple, for over the stones): 2 iterations.
         @Test
         void twoStoneGroup_isFullyRemoved() {
             Position a = new Position(3, 3);
@@ -573,7 +620,7 @@ public class BoardTest
             assertTrue(result.get(b).isEmpty());
         }
 
-        // Bucles (simple, for de piedras): muchas iteraciones (9, una fila entera).
+        // Loops (simple, for over the stones): many iterations (9, a whole row).
         @Test
         void groupFillingAWholeRow_isFullyRemoved() {
             Board original = board;
@@ -586,6 +633,7 @@ public class BoardTest
             assertEquals(0, result.count(Color.Black));
         }
 
+        // Only the group is removed: another stone of the same color and the opponent's one are kept.
         @Test
         void otherStones_areKept() {
             Position removed = new Position(3, 3);
@@ -601,6 +649,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.White), result.get(opponentNextTo));
         }
 
+        // Immutability: the original board does not change.
         @Test
         void originalBoard_isNotModified() {
             Position pos = new Position(3, 3);
@@ -611,6 +660,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.Black), original.get(pos));
         }
 
+        // removeGroup() does not add captures (updateCaptures does).
         @Test
         void captures_areNotChanged() {
             Position pos = new Position(3, 3);
@@ -622,11 +672,13 @@ public class BoardTest
             assertEquals(0, result.getCaptures(Color.Black));
         }
 
+        // Invalid partition (contract): null group.
         @Test
         void nullGroup_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.removeGroup(null));
         }
 
+        // Contract: the group has to be on the board (empty intersection -> color assert F).
         @Test
         void groupNotOnBoard_throwsAssertionError() {
             Group notOnBoard = new Group(Color.Black, Set.of(new Position(3, 3)), Set.of());
@@ -634,6 +686,7 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> board.removeGroup(notOnBoard));
         }
 
+        // Contract: the group's color has to match the color of the stones.
         @Test
         void groupWithWrongColor_throwsAssertionError() {
             Position pos = new Position(3, 3);
@@ -643,7 +696,7 @@ public class BoardTest
             assertThrows(AssertionError.class, () -> original.removeGroup(wrongColor));
         }
 
-        // Caja blanca: assert isInside(stone) a F (piedra del grupo fuera del tablero).
+        // White box: assert isInside(stone) F (a stone of the group outside the board).
         @Test
         void groupOutsideBoard_throwsAssertionError() {
             Group outside = new Group(Color.Black, Set.of(new Position(SIZE, 0)), Set.of());
@@ -656,12 +709,14 @@ public class BoardTest
     @DisplayName("getCaptures(Color)")
     class GetCaptures {
 
+        // Initial value: 0 captures for each color.
         @Test
         void newBoard_hasNoCaptures() {
             assertEquals(0, board.getCaptures(Color.Black));
             assertEquals(0, board.getCaptures(Color.White));
         }
 
+        // Returns the captures of each color separately.
         @Test
         void afterUpdate_returnsEachColorCount() {
             Board result = board.updateCaptures(4, Color.Black).updateCaptures(7, Color.White);
@@ -670,6 +725,7 @@ public class BoardTest
             assertEquals(7, result.getCaptures(Color.White));
         }
 
+        // Invalid partition (contract): null color.
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getCaptures(null));
@@ -680,6 +736,7 @@ public class BoardTest
     @DisplayName("updateCaptures(int, Color)")
     class UpdateCaptures {
 
+        // Immutability: updateCaptures() returns a new board.
         @Test
         void returnsNewBoard() {
             Board result = board.updateCaptures(1, Color.Black);
@@ -688,6 +745,7 @@ public class BoardTest
             assertNotSame(board, result);
         }
 
+        // Positive amount partition: it is added to the given color.
         @Test
         void addsAmountToColor() {
             Board result = board.updateCaptures(3, Color.Black);
@@ -695,6 +753,7 @@ public class BoardTest
             assertEquals(3, result.getCaptures(Color.Black));
         }
 
+        // Several updates in a row add up.
         @Test
         void consecutiveUpdates_accumulate() {
             Board result = board.updateCaptures(2, Color.White).updateCaptures(3, Color.White);
@@ -702,6 +761,7 @@ public class BoardTest
             assertEquals(5, result.getCaptures(Color.White));
         }
 
+        // The other color does not change.
         @Test
         void otherColor_isNotAffected() {
             Board result = board.updateCaptures(3, Color.Black);
@@ -709,6 +769,7 @@ public class BoardTest
             assertEquals(0, result.getCaptures(Color.White));
         }
 
+        // Immutability: the original board does not change.
         @Test
         void originalBoard_isNotModified() {
             board.updateCaptures(3, Color.Black);
@@ -716,6 +777,7 @@ public class BoardTest
             assertEquals(0, board.getCaptures(Color.Black));
         }
 
+        // The stones on the board are kept.
         @Test
         void stones_areKept() {
             Position pos = new Position(3, 3);
@@ -726,6 +788,7 @@ public class BoardTest
             assertEquals(Optional.of(Color.Black), result.get(pos));
         }
 
+        // Valid boundary value: amount 0 changes nothing.
         @Test
         void zeroAmount_leavesCapturesUnchanged() {
             Board result = board.updateCaptures(2, Color.Black).updateCaptures(0, Color.Black);
@@ -733,11 +796,13 @@ public class BoardTest
             assertEquals(2, result.getCaptures(Color.Black));
         }
 
+        // Invalid boundary value: amount -1 (contract amount >= 0).
         @Test
         void negativeAmount_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.updateCaptures(-1, Color.Black));
         }
 
+        // Invalid partition (contract): null color.
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.updateCaptures(1, null));
@@ -748,6 +813,7 @@ public class BoardTest
     @DisplayName("getNeighbors(Position)")
     class GetNeighbors {
 
+        // Center partition: 4 orthogonal neighbors.
         @Test
         void center_hasFourOrthogonalNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
@@ -759,6 +825,7 @@ public class BoardTest
             assertTrue(neighbors.contains(new Position(4, 5)));
         }
 
+        // Diagonals are not neighbors.
         @Test
         void diagonals_areNotNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
@@ -769,6 +836,7 @@ public class BoardTest
             assertFalse(neighbors.contains(new Position(5, 5)));
         }
 
+        // A position is not its own neighbor.
         @Test
         void position_isNotItsOwnNeighbor() {
             List<Position> neighbors = board.getNeighbors(new Position(4, 4));
@@ -776,6 +844,7 @@ public class BoardTest
             assertFalse(neighbors.contains(new Position(4, 4)));
         }
 
+        // Boundary value: top left corner (0,0), 2 neighbors.
         @Test
         void topLeftCorner_hasTwoNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(0, 0));
@@ -785,6 +854,7 @@ public class BoardTest
             assertTrue(neighbors.contains(new Position(0, 1)));
         }
 
+        // Boundary value: bottom right corner (SIZE-1,SIZE-1), 2 neighbors.
         @Test
         void bottomRightCorner_hasTwoNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(SIZE - 1, SIZE - 1));
@@ -794,6 +864,7 @@ public class BoardTest
             assertTrue(neighbors.contains(new Position(SIZE - 1, SIZE - 2)));
         }
 
+        // Edge partition: 3 neighbors.
         @Test
         void edge_hasThreeNeighbors() {
             List<Position> neighbors = board.getNeighbors(new Position(0, 4));
@@ -804,6 +875,7 @@ public class BoardTest
             assertTrue(neighbors.contains(new Position(0, 5)));
         }
 
+        // White box: the bounds condition discards everything outside, for every intersection.
         @Test
         void allNeighbors_areInsideBoard() {
             for (int x = 0; x < SIZE; x++) {
@@ -815,6 +887,7 @@ public class BoardTest
             }
         }
 
+        // Neighbors do not depend on whether the intersections are occupied.
         @Test
         void occupiedPositions_areStillNeighbors() {
             Board result = board.place(new Position(3, 4), Color.Black)
@@ -827,6 +900,7 @@ public class BoardTest
             assertTrue(neighbors.contains(new Position(5, 4)));
         }
 
+        // Boundary value: 1x1 board, 0 neighbors.
         @Test
         void boardOfSizeOne_hasNoNeighbors() {
             Board tiny = new Board(1, scoring);
@@ -834,11 +908,13 @@ public class BoardTest
             assertTrue(tiny.getNeighbors(new Position(0, 0)).isEmpty());
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getNeighbors(null));
         }
 
+        // Invalid boundary value: position just outside the board.
         @Test
         void positionOutside_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getNeighbors(new Position(SIZE, 0)));
@@ -865,6 +941,7 @@ public class BoardTest
             return positions;
         }
 
+        // Data driven: each row of getNeighbors.csv is a case (size, position, number and list of neighbors).
         @ParameterizedTest(name = "size={0}, ({1},{2}) -> {3} neighbors")
         @CsvFileSource(resources = "/getNeighbors.csv", numLinesToSkip = 1)
         void getNeighbors_fromCsv(int size, int x, int y, int expectedCount, String expectedNeighbors) {
@@ -881,12 +958,14 @@ public class BoardTest
     @DisplayName("count(Color)")
     class Count {
 
+        // Initial value: a new board has no stones.
         @Test
         void newBoard_hasNoStones() {
             assertEquals(0, board.count(Color.Black));
             assertEquals(0, board.count(Color.White));
         }
 
+        // Counts each color separately.
         @Test
         void countsEachColorSeparately() {
             Board result = board.place(new Position(0, 0), Color.Black)
@@ -898,6 +977,7 @@ public class BoardTest
             assertEquals(1, result.count(Color.White));
         }
 
+        // Removing a stone lowers the count.
         @Test
         void remove_decreasesCount() {
             Position pos = new Position(1, 0);
@@ -909,6 +989,7 @@ public class BoardTest
             assertEquals(1, result.count(Color.Black));
         }
 
+        // Overwriting a stone changes both counts.
         @Test
         void overwrittenStone_changesBothCounts() {
             Position pos = new Position(3, 3);
@@ -919,6 +1000,7 @@ public class BoardTest
             assertEquals(1, result.count(Color.White));
         }
 
+        // count() counts stones on the board, not captures.
         @Test
         void captures_areNotCounted() {
             Board result = board.place(new Position(3, 3), Color.Black)
@@ -928,6 +1010,7 @@ public class BoardTest
             assertEquals(0, result.count(Color.White));
         }
 
+        // Boundary value: full board, SIZE*SIZE stones.
         @Test
         void fullBoard_countsEveryPosition() {
             Board result = board;
@@ -941,7 +1024,7 @@ public class BoardTest
             assertEquals(0, result.count(Color.Black));
         }
 
-        // Loop testing of the nested loops: 1x1 (one iteration each) and 2x2 (two each)
+        // Loop testing (nested loops of count()): 1 iteration each (1x1 board).
         @Test
         void oneByOneBoard_countsTheOnlyStone() {
             Board result = new Board(1, scoring).place(new Position(0, 0), Color.Black);
@@ -950,6 +1033,7 @@ public class BoardTest
             assertEquals(0, result.count(Color.White));
         }
 
+        // Loop testing (nested loops of count()): 2 iterations each (2x2 board).
         @Test
         void twoByTwoBoard_countsStonesInEveryRowAndColumn() {
             Board result = new Board(2, scoring)
@@ -962,6 +1046,7 @@ public class BoardTest
             assertEquals(2, result.count(Color.White));
         }
 
+        // Invalid partition (contract): null color.
         @Test
         void nullColor_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.count(null));
@@ -972,7 +1057,7 @@ public class BoardTest
     @DisplayName("getGroupAt(Position)")
     class GetGroupAt {
 
-        // Bucles (anidado): exterior (while) 1 iteracion. 0 no factible (pending empieza con la piedra).
+        // Loops (nested): outer (while) 1 iteration. 0 not feasible (pending starts with the stone).
         @Test
         void singleStone_isGroupOfOne() {
             Position pos = new Position(4, 4);
@@ -984,6 +1069,7 @@ public class BoardTest
             assertEquals(Set.of(pos), group.getStones());
         }
 
+        // The group has the color of the stone (White partition).
         @Test
         void groupColor_matchesStone() {
             Position pos = new Position(4, 4);
@@ -992,7 +1078,7 @@ public class BoardTest
             assertEquals(Color.White, result.getGroupAt(pos).getColor());
         }
 
-        // Bucles (anidado): exterior 1 iteracion, interior (for de vecinos) 4 iteraciones = maximo (centro).
+        // Loops (nested): outer 1 iteration, inner (for over neighbors) 4 iterations = maximum (center).
         @Test
         void singleStoneInCenter_hasFourLiberties() {
             Position pos = new Position(4, 4);
@@ -1006,6 +1092,7 @@ public class BoardTest
             ), group.getLiberties());
         }
 
+        // Loops (nested): outer 1 iteration, inner 2 iterations (corner).
         @Test
         void singleStoneInCorner_hasTwoLiberties() {
             Position corner = new Position(0, 0);
@@ -1016,7 +1103,7 @@ public class BoardTest
             assertEquals(Set.of(new Position(1, 0), new Position(0, 1)), group.getLiberties());
         }
 
-        // Bucles (anidado): exterior 1 iteracion, interior 0 iteraciones (1x1 sin vecinos).
+        // Loops (nested): outer 1 iteration, inner 0 iterations (1x1 with no neighbors).
         @Test
         void singleStoneOnOneByOneBoard_hasNoLiberties() {
             Board tiny = new Board(1, scoring).place(new Position(0, 0), Color.Black);
@@ -1027,7 +1114,7 @@ public class BoardTest
             assertTrue(group.getLiberties().isEmpty());
         }
 
-        // Bucles (anidado): exterior 1 iteracion, interior 3 iteraciones (borde).
+        // Loops (nested): outer 1 iteration, inner 3 iterations (edge).
         @Test
         void singleStoneOnEdge_hasThreeLiberties() {
             Position edge = new Position(0, 4);
@@ -1036,7 +1123,7 @@ public class BoardTest
             assertEquals(3, result.getGroupAt(edge).getLibertyCount());
         }
 
-        // Bucles (anidado): exterior 2 iteraciones (grupo de 2 piedras).
+        // Loops (nested): outer 2 iterations (group of 2 stones).
         @Test
         void twoConnectedStones_formGroupOfTwo() {
             Position a = new Position(4, 4);
@@ -1049,7 +1136,7 @@ public class BoardTest
             assertEquals(6, group.getLibertyCount());
         }
 
-        // Bucles (anidado): exterior 3 iteraciones (varias).
+        // Loops (nested): outer 3 iterations (several).
         @Test
         void connectedStones_formOneGroup() {
             Board result = board.place(new Position(4, 3), Color.Black)
@@ -1063,6 +1150,7 @@ public class BoardTest
             ), group.getStones());
         }
 
+        // White box: the same group is found starting from any of its stones.
         @Test
         void sameGroup_fromAnyOfItsStones() {
             Board result = board.place(new Position(4, 3), Color.Black)
@@ -1075,6 +1163,7 @@ public class BoardTest
             assertEquals(expected, result.getGroupAt(new Position(5, 4)).getStones());
         }
 
+        // Diagonal stones are not connected.
         @Test
         void diagonalStones_areNotConnected() {
             Board result = board.place(new Position(4, 4), Color.Black)
@@ -1085,6 +1174,7 @@ public class BoardTest
             assertEquals(Set.of(new Position(4, 4)), group.getStones());
         }
 
+        // White box: opponent neighbor (stone.get() == color F), neither stone nor liberty.
         @Test
         void opponentStones_areNotInGroupNorLiberties() {
             Position black = new Position(4, 4);
@@ -1098,6 +1188,7 @@ public class BoardTest
             assertEquals(3, group.getLibertyCount());
         }
 
+        // Two separate groups of the same color are different groups.
         @Test
         void separateGroupsOfSameColor_areDistinct() {
             Position left = new Position(4, 1);
@@ -1110,6 +1201,7 @@ public class BoardTest
             assertFalse(group.contains(right));
         }
 
+        // White box: a liberty shared by several stones is counted once (Set).
         @Test
         void sharedLiberty_isCountedOnce() {
             // (0,0) touches both (1,0) and (0,1)
@@ -1125,7 +1217,7 @@ public class BoardTest
             ), group.getLiberties());
         }
 
-        // Bucles (anidado): exterior 5 iteraciones (muchas, forma irregular).
+        // Loops (nested): outer 5 iterations (many, irregular shape).
         @Test
         void irregularShape_isFullyFound() {
             // Snake: (2,2) -> (2,3) -> (3,3) -> (4,3) -> (4,4)
@@ -1141,6 +1233,7 @@ public class BoardTest
             assertTrue(group.contains(new Position(2, 2)));
         }
 
+        // Boundary value: group with 0 liberties (captured).
         @Test
         void surroundedStone_hasNoLiberties() {
             Position corner = new Position(0, 0);
@@ -1154,6 +1247,7 @@ public class BoardTest
             assertTrue(group.isCaptured());
         }
 
+        // getGroupAt() only reads, it does not modify the board.
         @Test
         void board_isNotModified() {
             Position pos = new Position(4, 4);
@@ -1165,16 +1259,19 @@ public class BoardTest
             assertEquals(1, result.count(Color.Black));
         }
 
+        // Invalid partition (contract): empty intersection, there is no group.
         @Test
         void emptyPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getGroupAt(new Position(4, 4)));
         }
 
+        // Invalid partition (contract): null position.
         @Test
         void nullPosition_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getGroupAt(null));
         }
 
+        // Invalid partition (contract): position outside the board.
         @Test
         void positionOutside_throwsAssertionError() {
             assertThrows(AssertionError.class, () -> board.getGroupAt(new Position(SIZE, 0)));
@@ -1185,11 +1282,13 @@ public class BoardTest
     @DisplayName("isEqual(Object)")
     class IsEqual {
 
+        // White box: this == object T.
         @Test
         void sameInstance_isEqual() {
             assertTrue(board.isEqual(board));
         }
 
+        // Two empty boards of the same size are equal.
         @Test
         void twoEmptyBoardsOfSameSize_areEqual() {
             Board other = new Board(SIZE, scoring);
@@ -1197,6 +1296,7 @@ public class BoardTest
             assertTrue(board.isEqual(other));
         }
 
+        // A board and its copy are equal.
         @Test
         void copy_isEqual() {
             Board original = board.place(new Position(3, 3), Color.Black)
@@ -1205,6 +1305,7 @@ public class BoardTest
             assertTrue(original.isEqual(original.copy()));
         }
 
+        // The order in which stones are placed does not matter.
         @Test
         void sameStonesPlacedInDifferentOrder_areEqual() {
             Position a = new Position(3, 3);
@@ -1216,6 +1317,7 @@ public class BoardTest
             assertTrue(first.isEqual(second));
         }
 
+        // place + remove is equal to the empty board.
         @Test
         void placeThenRemove_isEqualToEmptyBoard() {
             Position pos = new Position(3, 3);
@@ -1225,6 +1327,7 @@ public class BoardTest
             assertTrue(result.isEqual(board));
         }
 
+        // One extra stone: different.
         @Test
         void extraStone_isNotEqual() {
             Board other = board.place(new Position(3, 3), Color.Black);
@@ -1232,6 +1335,7 @@ public class BoardTest
             assertFalse(board.isEqual(other));
         }
 
+        // The same stone on another intersection: different.
         @Test
         void sameStoneAtDifferentPosition_isNotEqual() {
             Board first = board.place(new Position(3, 3), Color.Black);
@@ -1240,6 +1344,7 @@ public class BoardTest
             assertFalse(first.isEqual(second));
         }
 
+        // Another color on the same intersection: different.
         @Test
         void differentColorAtSamePosition_isNotEqual() {
             Position pos = new Position(3, 3);
@@ -1249,6 +1354,7 @@ public class BoardTest
             assertFalse(black.isEqual(white));
         }
 
+        // Checks that rows and columns are not mixed up (transposed position).
         @Test
         void transposedBoard_isNotEqual() {
             Board first = board.place(new Position(1, 2), Color.Black);
@@ -1257,6 +1363,7 @@ public class BoardTest
             assertFalse(first.isEqual(second));
         }
 
+        // Different size: different.
         @Test
         void differentSize_isNotEqual() {
             Board small = new Board(5, scoring);
@@ -1264,6 +1371,7 @@ public class BoardTest
             assertFalse(board.isEqual(small));
         }
 
+        // Equality is symmetric (a.isEqual(b) == b.isEqual(a)).
         @Test
         void isSymmetric() {
             Board other = board.place(new Position(3, 3), Color.Black);
@@ -1275,16 +1383,19 @@ public class BoardTest
             assertFalse(other.isEqual(board));
         }
 
+        // White box: instanceof F with null.
         @Test
         void null_isNotEqual() {
             assertFalse(board.isEqual(null));
         }
 
+        // White box: instanceof F with another type.
         @Test
         void otherType_isNotEqual() {
             assertFalse(board.isEqual("board"));
         }
 
+        // Equal boards have the same hash.
         @Test
         void equalBoards_haveSameHashCode() {
             Board first = board.place(new Position(3, 3), Color.Black);
@@ -1298,6 +1409,7 @@ public class BoardTest
     @DisplayName("getHashCode()")
     class GetHashCode {
 
+        // The hash is a SHA-256 in hexadecimal (64 characters).
         @Test
         void isSha256HexString() {
             String hash = board.getHashCode();
@@ -1306,6 +1418,7 @@ public class BoardTest
             assertTrue(hash.matches("[0-9a-f]+"));
         }
 
+        // The hash is deterministic.
         @Test
         void isDeterministic() {
             Board result = board.place(new Position(3, 3), Color.Black);
@@ -1313,6 +1426,7 @@ public class BoardTest
             assertEquals(result.getHashCode(), result.getHashCode());
         }
 
+        // The hash changes when the stones change (adding one or changing its color).
         @Test
         void changesWhenStonesChange() {
             Board black = board.place(new Position(3, 3), Color.Black);
@@ -1322,11 +1436,13 @@ public class BoardTest
             assertNotEquals(black.getHashCode(), white.getHashCode());
         }
 
+        // The hash includes the board size.
         @Test
         void dependsOnSize() {
             assertNotEquals(board.getHashCode(), new Board(5, scoring).getHashCode());
         }
 
+        // The hash ignores captures (for ko only the stones matter).
         @Test
         void ignoresCaptures() {
             Board withCaptures = board.updateCaptures(3, Color.Black);
@@ -1340,6 +1456,7 @@ public class BoardTest
     @DisplayName("calculateScore()")
     class CalculateScore {
         
+        // Mock: calculateScore() returns what the Scoring calculates and passes it this board.
         @Test
         void delegatesToScoring() {
             Map<Color, Double> expected = Map.of(Color.Black, 10.0, Color.White, 7.5);
@@ -1351,6 +1468,7 @@ public class BoardTest
             assertTrue(scoring.wasCalledWith(board));
         }
 
+        // Mock: the Scoring is called exactly once.
         @Test
         void callsScoringOnlyOnce() {
             scoring.setResult(Map.of(Color.Black, 0.0, Color.White, 7.5));
@@ -1361,6 +1479,7 @@ public class BoardTest
             assertTrue(scoring.wasCalledWith(board));
         }
 
+        // Mock: the current board is passed, not a previous one.
         @Test
         void passesCurrentBoard_notAPreviousOne() {
             Board current = board.place(new Position(3, 3), Color.Black);

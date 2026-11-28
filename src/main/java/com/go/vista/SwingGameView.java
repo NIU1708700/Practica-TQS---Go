@@ -23,6 +23,7 @@ public class SwingGameView extends JFrame implements GameView {
     private final JButton resignButton = new JButton("Abandonar");
     private GameListener listener;
 
+    // Builds the window; the buttons only forward the click to the listener (the controller)
     public SwingGameView(int size) {
         super("Go");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -51,6 +52,7 @@ public class SwingGameView extends JFrame implements GameView {
         setLocationRelativeTo(null);
     }
 
+    // The board panel also needs it, to report the clicks on intersections
     @Override
     public void setListener(GameListener listener) {
         this.listener = listener;
@@ -74,6 +76,8 @@ public class SwingGameView extends JFrame implements GameView {
         JOptionPane.showMessageDialog(this, message, "Jugada no vàlida", JOptionPane.WARNING_MESSAGE);
     }
 
+    // Blocks the board and the buttons and shows the result.
+    // The score is empty after a resignation, so then only the winner is shown.
     @Override
     public void showGameOver(Color winner, Map<Color, Double> score) {
         boardPanel.setPlayable(false);
@@ -88,6 +92,7 @@ public class SwingGameView extends JFrame implements GameView {
         JOptionPane.showMessageDialog(this, result, "Fi de la partida", JOptionPane.INFORMATION_MESSAGE);
     }
 
+    // Name of the color shown to the user (in Catalan)
     private String name(Color color) {
         return color == Color.Black ? "negre" : "blanc";
     }

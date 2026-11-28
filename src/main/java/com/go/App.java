@@ -15,10 +15,13 @@ import javax.swing.SwingUtilities;
 // Builds the model, the view and the controller, and starts the game
 public class App {
 
+    // Swing has to be created on its own thread (Event Dispatch Thread)
     public static void main(String[] args) {
         SwingUtilities.invokeLater(App::launch);
     }
 
+    // Asks for the board size and the scoring rules, then wires model, view and controller.
+    // If the user cancels any dialog the app just ends.
     private static void launch() {
         Integer[] sizes = {9, 13, 19};
         Integer size = (Integer) JOptionPane.showInputDialog(null, "Mida del tauler:", "Go",

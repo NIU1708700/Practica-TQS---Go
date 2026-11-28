@@ -2,6 +2,7 @@ package com.go.model;
 
 import java.util.Map;
 
+// Chinese rules (area scoring): what counts is what you have on the board at the end
 public class ChineseScoring extends Scoring {
     public ChineseScoring(double komi) {
         super(komi);

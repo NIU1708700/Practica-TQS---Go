@@ -11,10 +11,13 @@ public interface GameView {
     // Who receives the user's actions (moves, pass, resign)
     void setListener(GameListener listener);
 
+    // Draws the stones and the captures of the board
     void showBoard(Board board);
 
+    // Shows whose turn it is
     void showTurn(Color turn);
 
+    // Shows an error to the user, e.g. why a move is not legal
     void showMessage(String message);
 
     // winner is null when the game ends in a tie

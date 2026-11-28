@@ -3,6 +3,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 
+// State of a game: current board, whose turn it is, consecutive passes and the result
 public class Game {
     private final Rules rules;
     private Board board;
@@ -12,11 +13,13 @@ public class Game {
     private boolean gameOver;
     private Color winner;
 
+    // Package-private getters, only used by the tests
     Rules getRules() { return rules; }
     int getConsecutivePasses() {
         return consecutivePasses;
     }
 
+    // Black always starts; the game begins with no passes and no winner
     public Game(Rules rules, Board board){
         this.rules = rules;
         this.board = board;
@@ -27,6 +30,8 @@ public class Game {
         this.invariant();
     }
 
+    // Plays a stone for the current player. Rules validates it (and may throw IlegalMoveException);
+    // only if it is legal the board is updated, the turn changes and the pass counter resets.
     public void play(Position pos){
         this.invariant();
         
@@ -40,6 +45,8 @@ public class Game {
         this.invariant();
     }
 
+    // The current player passes. Two passes in a row end the game and the higher score wins
+    // (equal scores = draw, winner stays null).
     public void pass(){
         this.invariant();
         if (gameOver) {
@@ -62,6 +69,7 @@ public class Game {
         this.invariant();
     }
 
+    // The current player gives up: the game ends and the other player wins
     public void resign(){
         this.invariant();
         if (gameOver) {
@@ -83,6 +91,7 @@ public class Game {
         return turn;
     }
 
+    // null while the game is running or after a draw
     public Color getWinner(){
         return winner;
     }
@@ -91,11 +100,13 @@ public class Game {
         return gameOver;
     }
 
+    // Score of the current board, computed by the Scoring the board was created with
     public Map<Color, Double> getScore(){
         assert board != null;
         return board.calculateScore();
     }
 
+    // Checked at the start and end of every action that changes the state
     private void invariant() {
         assert consecutivePasses >= 0 && consecutivePasses <= 2;
         assert turn == Color.Black || turn == Color.White;

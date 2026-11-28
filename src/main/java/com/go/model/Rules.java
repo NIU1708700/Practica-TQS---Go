@@ -4,7 +4,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+// Rules of Go: decides whether a move is legal and returns the resulting board
 public class Rules {
+    // Hashes of every position played so far, used to detect ko (repeated positions)
     private List<String> boardHistory;
 
     public Rules(Board initialBoard) {
@@ -12,6 +14,9 @@ public class Rules {
         this.boardHistory.add(initialBoard.getHashCode());
     }
 
+    // Steps: 1) the position must be inside and empty, 2) place the stone,
+    // 3) remove the enemy groups left without liberties, 4) forbid suicide, 5) forbid ko.
+    // Throws IlegalMoveException if the move is not legal; the given board is never modified.
     public Board apply(Board board, Position pos, Color color) {
         assert board != null;
         assert pos != null;
